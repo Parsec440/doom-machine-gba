@@ -874,11 +874,13 @@ static void ui_aiuto(const char *spec) {
 		if (*p == ';') p++;
 		n++;
 	}
-	int tot = 0;
-	for (int i = 0; i < n; i++) {
-		tot += ui_larghezza(tasto[i], 1) + 6 + 3 + ui_larghezza(azione[i], 1);
-		if (i + 1 < n) tot += 8;
-	}
+	int tot = 0, sep = 8;
+	for (int i = 0; i < n; i++) tot += ui_larghezza(tasto[i], 1) + 6 + 3 + ui_larghezza(azione[i], 1);
+	/* se non ci sta, riduce lo spazio tra le voci */
+	sep = n > 1 ? (228 - tot) / (n - 1) : 8;
+	if (sep > 8) sep = 8;
+	if (sep < 2) sep = 2;
+	tot += sep * (n - 1);
 	ui_pannello(2, 146, 236, 13);
 	int x = 120 - tot / 2;
 	for (int i = 0; i < n; i++) {
@@ -886,7 +888,7 @@ static void ui_aiuto(const char *spec) {
 		ui_rett(x, 148, cw, 9, K_SEL);
 		ui_testo(x + 3, 149, tasto[i], K_GIALLO, 1);
 		x += cw + 3;
-		x = ui_testo(x, 149, azione[i], K_TESTO, 1) + 7;
+		x = ui_testo(x, 149, azione[i], K_TESTO, 1) + sep - 1;
 	}
 }
 
@@ -1039,7 +1041,7 @@ static void disegna_dadi(void) {
 	} else if (menu_aperto) {
 		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto(TR("Sx/Dx|dado;A|seleziona;R|carte;SELECT|fine", "D-pad|die;A|select;R|cards;SELECT|end"));
+		ui_aiuto(TR("Sx/Dx|dado;A|seleziona;R|carte;SEL|fine", "D-pad|die;A|select;R|cards;SEL|end"));
 	}
 }
 
@@ -1134,7 +1136,7 @@ static void disegna_carte(void) {
 	if (carta_menu) {
 		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto(TR("Sx/Dx|carta;A|seleziona;L|dadi;SELECT|fine", "D-pad|card;A|select;L|dice;SELECT|end"));
+		ui_aiuto(TR("Sx/Dx|carta;A|seleziona;L|dadi;SEL|fine", "D-pad|card;A|select;L|dice;SEL|end"));
 	}
 }
 
