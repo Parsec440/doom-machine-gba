@@ -622,7 +622,7 @@ static void esegui_azione(int i, int pos, int *danno) {
 	}
 }
 
-static void turno_nemici(void) {
+static int somma_danno_nemici(void) {
 	int danno = 0;
 	/* "Hard Cycle Storage": le carte accanto eseguono un passo in piu'
 	   (due step invece di uno) in questo turno */
@@ -639,6 +639,23 @@ static void turno_nemici(void) {
 			esegui_azione(i, (eta_campo[i] + e) % c->n_az, &danno);
 		}
 	}
+	return danno;
+}
+
+/* danno lordo che i nemici infliggeranno a fine turno: simula il turno
+   nemico e poi ripristina lo stato, senza effetti collaterali */
+static int danno_previsto(void) {
+	int sp = potere, ss = sentenza, l1 = prossimo_limite_1, pb = prossimo_blocco, nd = n_dadi;
+	int pvc[MAX_CAMPO];
+	for (int i = 0; i < n_campo; i++) pvc[i] = pv_campo[i];
+	int d = somma_danno_nemici();
+	potere = sp; sentenza = ss; prossimo_limite_1 = l1; prossimo_blocco = pb; n_dadi = nd;
+	for (int i = 0; i < n_campo; i++) pv_campo[i] = pvc[i];
+	return d;
+}
+
+static void turno_nemici(void) {
+	int danno = somma_danno_nemici();
 	int dif = difesa_somma();
 	int netto = danno - dif;
 	if (netto < 0) netto = 0;
@@ -921,11 +938,14 @@ static void disegna_dadi(void) {
 	char b[64];
 	int q = tirato ? n_attivi : dadi_disponibili();
 
-	if (!attacco && !menu_aperto && turno > 1) {
-		if (ultimo_danno > 0) {
-			sprintf(b, TR("Turno nemico: -%d PV (difesa %d)", "Enemy turn: -%d HP (defense %d)"), ultimo_danno, ultima_difesa);
+	if (!attacco && !menu_aperto) {
+		int lordo = danno_previsto();
+		int netto = lordo - difesa_somma();
+		if (netto < 0) netto = 0;
+		if (netto > 0) {
+			sprintf(b, TR("Danno in arrivo: -%d PV (%d - difesa %d)", "Incoming: -%d HP (%d - defense %d)"), netto, lordo, difesa_somma());
 		} else {
-			sprintf(b, TR("Turno nemico: nessun danno", "Enemy turn: no damage"));
+			sprintf(b, TR("Danno in arrivo: nessuno (%d)", "Incoming damage: none (%d)"), lordo);
 		}
 		const char *nota = (limite_difesa < MAX_DIFESA) ? TR("Difesa massima: 1 dado!", "Max defense: 1 die!") : 0;
 		int w = ui_larghezza(b, 1);
