@@ -12,6 +12,10 @@
 #include "audio.h"
 #include "transizione.h"
 
+/* lingua dell'interfaccia: 0 = italiano, 1 = inglese (scelta nelle Opzioni) */
+static int lingua = 0;
+#define TR(it, en) (lingua ? (en) : (it))
+
 #define MAX_DADI 10
 #define MAX_RILANCI 3
 #define MAX_RITOCCHI 3
@@ -164,23 +168,23 @@ static const char LETTERE[] = "ABCDEF";
 static const char *azione_desc(Azione a) {
 	static char buf[24];
 	switch (a.tipo) {
-	case AZ_NULLA: return "Nulla";
-	case AZ_DANNO_SP: return "Danno = Pot+Sen";
-	case AZ_CARICA_SP: return "Carica Pot+1 Sen+1";
-	case AZ_DANNO_SX: return "Danno = PV carta a sx";
-	case AZ_DANNO_FISSO: sprintf(buf, "Danno %d", a.val); return buf;
-	case AZ_LIMITA_DIFESA: return "Limita difesa a 1 (prox turno)";
-	case AZ_DANNO_POT: return "Danno = Potere";
-	case AZ_CARICA_POT: return "Carica Potere +1";
-	case AZ_CARICA_SENTENZA: return "Carica Sentenza +1";
-	case AZ_DANNO_SENTENZA: return "Danno = Sentenza";
-	case AZ_RIPARA_ADIACENTI: sprintf(buf, "Ripara %d PV adiacenti", a.val); return buf;
-	case AZ_DANNO_SOGLIA_SENTENZA: return "Danno 3 (5 se Sentenza > 5)";
-	case AZ_RIPARA_SE: sprintf(buf, "Auto-ripara %d PV", a.val); return buf;
-	case AZ_DANNO_CARTE: return "Danno = carte in campo";
-	case AZ_BLOCCA_DADO: return "Blocca 1 dado (prox turno)";
-	case AZ_RIMUOVI_DADO: return "Rimuove dado (perm. Sen>6)";
-	case AZ_AVANZA_ADIACENTI: return "Carte accanto: 2 step";
+	case AZ_NULLA: return TR("Nulla", "Nothing");
+	case AZ_DANNO_SP: return TR("Danno = Pot+Sen", "Damage = Pow+Sen");
+	case AZ_CARICA_SP: return TR("Carica Pot+1 Sen+1", "Charge Pow+1 Sen+1");
+	case AZ_DANNO_SX: return TR("Danno = PV carta a sx", "Damage = HP of left card");
+	case AZ_DANNO_FISSO: sprintf(buf, TR("Danno %d", "Damage %d"), a.val); return buf;
+	case AZ_LIMITA_DIFESA: return TR("Limita difesa a 1 (prox turno)", "Limit defense to 1 (next turn)");
+	case AZ_DANNO_POT: return TR("Danno = Potere", "Damage = Power");
+	case AZ_CARICA_POT: return TR("Carica Potere +1", "Charge Power +1");
+	case AZ_CARICA_SENTENZA: return TR("Carica Sentenza +1", "Charge Sentence +1");
+	case AZ_DANNO_SENTENZA: return TR("Danno = Sentenza", "Damage = Sentence");
+	case AZ_RIPARA_ADIACENTI: sprintf(buf, TR("Ripara %d PV adiacenti", "Heal %d HP to neighbors"), a.val); return buf;
+	case AZ_DANNO_SOGLIA_SENTENZA: return TR("Danno 3 (5 se Sentenza > 5)", "Damage 3 (5 if Sentence > 5)");
+	case AZ_RIPARA_SE: sprintf(buf, TR("Auto-ripara %d PV", "Self-heal %d HP"), a.val); return buf;
+	case AZ_DANNO_CARTE: return TR("Danno = carte in campo", "Damage = cards in play");
+	case AZ_BLOCCA_DADO: return TR("Blocca 1 dado (prox turno)", "Lock 1 die (next turn)");
+	case AZ_RIMUOVI_DADO: return TR("Rimuove dado (perm. Sen>6)", "Removes die (perm. if Sen>6)");
+	case AZ_AVANZA_ADIACENTI: return TR("Carte accanto: 2 step", "Adjacent cards: 2 steps");
 	}
 	return "";
 }
@@ -238,10 +242,11 @@ static int max_rilanci(void) { return difficile ? MAX_RILANCI_DIFF : MAX_RILANCI
 static int max_ritocchi(void) { return difficile ? MAX_RITOCCHI_DIFF : MAX_RITOCCHI; }
 
 enum { AZX_RILANCIA, AZX_PIU, AZX_MENO, AZX_DIFESA, AZX_TOGLI, AZX_ATTACCA };
-static const char *const NOME_VOCE[6] = {
-	"Rilancia", "Aumenta +1", "Diminuisci -1", "Metti in difesa",
-	"Togli dalla difesa", "Attacca...",
+static const char *const NOME_VOCE_T[2][6] = {
+	{"Rilancia", "Aumenta +1", "Diminuisci -1", "Metti in difesa", "Togli dalla difesa", "Attacca..."},
+	{"Reroll", "Raise +1", "Lower -1", "Set to defense", "Remove from defense", "Attack..."},
 };
+#define NOME_VOCE NOME_VOCE_T[lingua]
 static int voci[6];
 static int n_voci = 0;
 static int voce_sel = 0;
@@ -250,7 +255,8 @@ static int da_menu = 0;
 
 /* ---------- MENU DELLA CARTA ---------- */
 enum { CZ_ATTACCA, CZ_VEDI };
-static const char *const NOME_VOCE_CARTA[2] = {"Attacca...", "Vedi ciclo"};
+static const char *const NOME_VOCE_CARTA_T[2][2] = {{"Attacca...", "Vedi ciclo"}, {"Attack...", "View cycle"}};
+#define NOME_VOCE_CARTA NOME_VOCE_CARTA_T[lingua]
 static int voci_carta[2];
 static int n_voci_carta = 0;
 static int voce_carta = 0;
@@ -265,7 +271,14 @@ static int titolo_voce = 0; /* 0 Nuova Partita, 1 Difficolta', 2 Codex, 3 Guida,
 static int codex = 0;       /* 1 = si sta sfogliando il Codex delle carte */
 static int codex_cursore = 0;
 static int opzioni = 0;  /* 1 = schermata Opzioni (dal titolo o dalla pausa) */
-static int opz_voce = 0; /* 0 = Musica, 1 = Effetti, 2 = Indietro */
+static int opz_voce = 0; /* riga selezionata: vedi N_OPZ */
+#define N_OPZ 6          /* Musica, Effetti, Lingua, Colore dadi, Stile dadi, Sfondo */
+static int dadi_tema = 0; /* colore del dado normale (0..N_TEMI_DADI-1) */
+static int sfondo = 0;    /* sfondo del tavolo (0..N_SFONDI-1) */
+/* animazione del lancio: fotogrammi rimasti per ogni dado e faccia mostrata */
+static int anim_dado[MAX_DADI];
+static int anim_val[MAX_DADI];
+static unsigned int anim_seme = 12345u;
 static int guida = 0;    /* 1 = schermata Guida (dal titolo o dalla pausa) */
 static int guida_pag = 0;
 static int vinto = 0;
@@ -363,6 +376,7 @@ static void rilancia(void) {
 	dadi[selezionato] = tira_dado();
 	rilanciato[selezionato] = 1;
 	rilanci_usati++;
+	anim_dado[selezionato] = 14;
 }
 
 static void metti_difesa(void) {
@@ -382,6 +396,7 @@ static void tira(void) {
 		rilanciato[i] = 0;
 		ritoccato[i] = 0;
 		stato_dado[i] = 0;
+		anim_dado[i] = 12 + 3 * i; /* i dadi si fermano uno dopo l'altro */
 	}
 	rilanci_usati = 0;
 	ritocchi_usati = 0;
@@ -683,7 +698,12 @@ static int ciclo_sprite_y(void) {
 static void aggiorna_sprite(void) {
 	for (int s = 0; s < SLOT_SPRITE + MAX_DADI; s++) sprite_nascondi(s);
 
-	if (opzioni || guida) return;
+	if (guida) return;
+	if (opzioni) {
+		/* anteprima dei dadi con colore e stile scelti */
+		for (int i = 0; i < 6; i++) sprite_dado(SLOT_SPRITE + i, 120 - 6 * 12 + i * 24 + 4, 122, i + 1, 1);
+		return;
+	}
 	if (!iniziata) {
 		if (codex) {
 			int idx = (codex_cursore < N_POOL) ? codex_cursore : -1;
@@ -713,7 +733,12 @@ static void aggiorna_sprite(void) {
 			int y = DADO_Y;
 			if (tirato) {
 				if (i == selezionato) y -= 3;
-				sprite_dado(SLOT_SPRITE + i, x, y, dadi[i], banco_dado(i));
+				int v = dadi[i];
+				if (anim_dado[i] > 0) { /* dado in rotolamento: faccia casuale e saltello */
+					v = anim_val[i];
+					y -= (anim_dado[i] & 3) * 2;
+				}
+				sprite_dado(SLOT_SPRITE + i, x, y, v, banco_dado(i));
 			} else {
 				sprite_dado(SLOT_SPRITE + i, x, y, 0, 1);
 			}
@@ -837,21 +862,21 @@ static void ui_hud(void) {
 	char b[32];
 	ui_pannello(2, 2, 236, 23);
 
-	sprintf(b, "TURNO %d", turno);
+	sprintf(b, TR("TURNO %d", "TURN %d"), turno);
 	ui_testo(8, 5, b, K_GIALLO, 1);
-	ui_testo(62, 5, "PV", K_TESTO, 1);
+	ui_testo(62, 5, TR("PV", "HP"), K_TESTO, 1);
 	ui_barra(76, 5, 56, 7, pv_giocatore, PV_GIOCATORE, K_ROSSO);
 	sprintf(b, "%d/%d", pv_giocatore < 0 ? 0 : pv_giocatore, PV_GIOCATORE);
 	ui_testo(138, 5, b, K_TESTO, 1);
-	if (dadi_bloccati > 0) sprintf(b, "DADI %d -%d", n_dadi, dadi_bloccati);
-	else sprintf(b, "DADI %d", n_dadi);
+	if (dadi_bloccati > 0) sprintf(b, TR("DADI %d -%d", "DICE %d -%d"), n_dadi, dadi_bloccati);
+	else sprintf(b, TR("DADI %d", "DICE %d"), n_dadi);
 	ui_testo_d(232, 5, b, K_TESTO, 1);
 
-	sprintf(b, "DIFESA %d", difesa_somma());
+	sprintf(b, TR("DIFESA %d", "DEFENSE %d"), difesa_somma());
 	ui_testo(8, 15, b, K_BLU, 1);
-	sprintf(b, "MAZZO %d", N_MAZZO - prossima);
+	sprintf(b, TR("MAZZO %d", "DECK %d"), N_MAZZO - prossima);
 	ui_testo_c(120, 15, b, K_GRIGIO, 1);
-	ui_testo_d(232, 15, "START pausa", K_GRIGIO, 1);
+	ui_testo_d(232, 15, TR("START pausa", "START pause"), K_GRIGIO, 1);
 }
 
 static void disegna_dadi(void) {
@@ -860,11 +885,11 @@ static void disegna_dadi(void) {
 
 	if (!attacco && !menu_aperto && turno > 1) {
 		if (ultimo_danno > 0) {
-			sprintf(b, "Turno nemico: -%d PV (difesa %d)", ultimo_danno, ultima_difesa);
+			sprintf(b, TR("Turno nemico: -%d PV (difesa %d)", "Enemy turn: -%d HP (defense %d)"), ultimo_danno, ultima_difesa);
 		} else {
-			sprintf(b, "Turno nemico: nessun danno");
+			sprintf(b, TR("Turno nemico: nessun danno", "Enemy turn: no damage"));
 		}
-		const char *nota = (limite_difesa < MAX_DIFESA) ? "Difesa massima: 1 dado!" : 0;
+		const char *nota = (limite_difesa < MAX_DIFESA) ? TR("Difesa massima: 1 dado!", "Max defense: 1 die!") : 0;
 		int w = ui_larghezza(b, 1);
 		if (nota && ui_larghezza(nota, 1) > w) w = ui_larghezza(nota, 1);
 		w += 16;
@@ -875,10 +900,10 @@ static void disegna_dadi(void) {
 
 	if (!tirato) {
 		ui_pannello(60, 58, 120, dadi_bloccati > 0 ? 36 : 26);
-		ui_testo_c(120, 64, "Tira i dadi", K_GIALLO, 1);
-		ui_testo_c(120, 74, "premi A", K_TESTO, 1);
+		ui_testo_c(120, 64, TR("Tira i dadi", "Roll the dice"), K_GIALLO, 1);
+		ui_testo_c(120, 74, TR("premi A", "press A"), K_TESTO, 1);
 		if (dadi_bloccati > 0) {
-			sprintf(b, dadi_bloccati == 1 ? "%d dado bloccato" : "%d dadi bloccati",
+			sprintf(b, dadi_bloccati == 1 ? TR("%d dado bloccato", "%d die locked") : TR("%d dadi bloccati", "%d dice locked"),
 			        dadi_bloccati);
 			ui_testo_c(120, 84, b, K_ROSSO, 1);
 		}
@@ -890,9 +915,9 @@ static void disegna_dadi(void) {
 		fondo_carta(28, 40, K_BORDO);
 		ui_testo(70, 36, c->nome, K_GIALLO, 1);
 		ui_barra(70, 47, 90, 5, pv_campo[bersaglio], c->pv, K_ROSSO);
-		sprintf(b, "PV %d/%d", pv_campo[bersaglio], c->pv);
+		sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv_campo[bersaglio], c->pv);
 		ui_testo(168, 45, b, K_TESTO, 1);
-		ui_testo(70, 57, "Servono", K_GRIGIO, 1);
+		ui_testo(70, 57, TR("Servono", "Needs"), K_GRIGIO, 1);
 		for (int k = 0; k < c->n_cas; k++) {
 			ui_casella(70 + CASELLA_P * k, 68, c->cas[k], riempita[k]);
 		}
@@ -911,7 +936,7 @@ static void disegna_dadi(void) {
 		int my = 97 - h;
 		ui_pannello(mx, my, w, h);
 		if (n_voci == 0) {
-			ui_testo_c(mx + w / 2, my + 8, "Nessuna azione", K_GRIGIO, 1);
+			ui_testo_c(mx + w / 2, my + 8, TR("Nessuna azione", "No actions"), K_GRIGIO, 1);
 		} else {
 			for (int k = 0; k < n_voci; k++) {
 				int ry = my + 3 + k * 11;
@@ -949,13 +974,13 @@ static void disegna_dadi(void) {
 	}
 
 	if (attacco) {
-		ui_aiuto("A|metti dado;B|annulla;Sx/Dx|dado");
+		ui_aiuto(TR("A|metti dado;B|annulla;Sx/Dx|dado", "A|place die;B|cancel;D-pad|die"));
 	} else if (!tirato) {
-		ui_aiuto("A|tira;R|carte;SELECT|fine turno");
+		ui_aiuto(TR("A|tira;R|carte;SELECT|fine turno", "A|roll;R|cards;SELECT|end turn"));
 	} else if (menu_aperto) {
-		ui_aiuto("Su/Giu|voce;A|conferma;B|chiudi");
+		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto("Sx/Dx|dado;A|menu;R|carte;SELECT|fine");
+		ui_aiuto(TR("Sx/Dx|dado;A|menu;R|carte;SELECT|fine", "D-pad|die;A|menu;R|cards;SELECT|end"));
 	}
 }
 
@@ -993,7 +1018,7 @@ static void disegna_vedi_ciclo(void) {
 	ui_pannello(x, y, w, h);
 	fondo_carta(198, ciclo_sprite_y(), K_BORDO);
 	ui_testo(x + 8, y + 5, c->nome, K_GIALLO, 1);
-	sprintf(b, "PV %d/%d", pv_campo[cursore], c->pv);
+	sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv_campo[cursore], c->pv);
 	ui_testo_d(x + w - 8, y + 5, b, K_TESTO, 1);
 
 	for (int i = 0; i < n; i++) {
@@ -1030,13 +1055,13 @@ static void disegna_carte(void) {
 		int pos = eta_campo[cursore] % len;
 		ui_pannello(4, 111, 232, 34);
 		ui_testo(10, 113, c->nome, K_GIALLO, 1);
-		ui_testo(10, 125, "Serve", K_GRIGIO, 1);
+		ui_testo(10, 125, TR("Serve", "Needs"), K_GRIGIO, 1);
 		for (int k = 0; k < c->n_cas; k++) {
 			ui_casella(42 + CASELLA_P * k, 123, c->cas[k], 0);
 		}
 		/* PV, step e azione di turno stanno sotto al menu quando e' aperto */
 		if (!carta_menu) {
-			sprintf(b, "PV %d/%d", pv_campo[cursore], c->pv);
+			sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv_campo[cursore], c->pv);
 			ui_testo_d(230, 113, b, K_TESTO, 1);
 			sprintf(b, "Step %d/%d", pos + 1, len);
 			ui_testo_d(230, 125, b, K_GRIGIO, 1);
@@ -1048,9 +1073,9 @@ static void disegna_carte(void) {
 	if (carta_menu) disegna_menu_carta();
 
 	if (carta_menu) {
-		ui_aiuto("Su/Giu|voce;A|conferma;B|chiudi");
+		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto("Sx/Dx|carta;A|menu;L|dadi;SELECT|fine");
+		ui_aiuto(TR("Sx/Dx|carta;A|menu;L|dadi;SELECT|fine", "D-pad|card;A|menu;L|dice;SELECT|end"));
 	}
 }
 
@@ -1068,10 +1093,10 @@ static void disegna_codex(void) {
 
 	ui_testo_c(cx, 14, c->nome, K_GIALLO, 1);
 
-	sprintf(b, "PV %d", c->pv);
+	sprintf(b, TR("PV %d", "HP %d"), c->pv);
 	ui_testo_c(cx, 25, b, K_TESTO, 1);
 
-	ui_testo_c(cx, 36, "Servono", K_GRIGIO, 1);
+	ui_testo_c(cx, 36, TR("Servono", "Needs"), K_GRIGIO, 1);
 	{
 		int larg = c->n_cas * CASELLA_P - (CASELLA_P - CASELLA_W);
 		int sx = cx - larg / 2;
@@ -1080,7 +1105,7 @@ static void disegna_codex(void) {
 		}
 	}
 
-	ui_testo_c(cx, 61, "Ciclo", K_GRIGIO, 1);
+	ui_testo_c(cx, 61, TR("Ciclo", "Cycle"), K_GRIGIO, 1);
 	int ry = 72;
 	for (int i = 0; i < c->n_az; i++) {
 		sprintf(b, "%c: %s", LETTERE[i], azione_desc(c->az[i]));
@@ -1089,15 +1114,15 @@ static void disegna_codex(void) {
 
 	if (c->on_morte != OM_NESSUNA) {
 		if (c->on_morte == OM_DANNO_SX) {
-			sprintf(b, "Alla morte: %d danni a sx", c->om_val);
+			sprintf(b, TR("Alla morte: %d danni a sx", "On death: %d dmg to left"), c->om_val);
 		} else if (c->on_morte == OM_DANNO_TUTTI) {
-			sprintf(b, "Alla morte: %d danni a tutti", c->om_val);
+			sprintf(b, TR("Alla morte: %d danni a tutti", "On death: %d dmg to all"), c->om_val);
 		} else if (c->on_morte == OM_CARICA_POT) {
-			sprintf(b, "Alla morte: Potere +%d", c->om_val);
+			sprintf(b, TR("Alla morte: Potere +%d", "On death: Power +%d"), c->om_val);
 		} else if (c->on_morte == OM_RIDUCI_POT) {
-			sprintf(b, "Alla morte: Potere -%d", c->om_val);
+			sprintf(b, TR("Alla morte: Potere -%d", "On death: Power -%d"), c->om_val);
 		} else {
-			sprintf(b, "Alla morte: -%d Potere/Sentenza", c->om_val);
+			sprintf(b, TR("Alla morte: -%d Potere/Sentenza", "On death: -%d Power/Sentence"), c->om_val);
 		}
 		ui_testo_wrap(cx, ry + 2, maxw, b, K_ROSSO, 1, 1);
 	}
@@ -1107,47 +1132,91 @@ static void disegna_codex(void) {
 	sprintf(b, "%d/%d", codex_cursore + 1, N_MAZZO);
 	ui_testo_c(207, 15, b, K_GRIGIO, 1);
 
-	ui_aiuto("Sx/Dx|carta;B|indietro");
+	ui_aiuto(TR("Sx/Dx|carta;B|indietro", "Left/Right|card;B|back"));
 }
 
 static void disegna_pausa(void) {
-	static const char *const V[N_VOCI_PAUSA] = {"Riprendi", "Opzioni", "Guida", "Riavvia partita", "Torna al titolo"};
+	const char *const V[N_VOCI_PAUSA] = {TR("Riprendi", "Resume"), TR("Opzioni", "Options"), TR("Guida", "Guide"), TR("Riavvia partita", "Restart game"), TR("Torna al titolo", "Back to title")};
 	ui_pannello(50, 20, 140, 104);
-	ui_testo_c(120, 26, "PAUSA", K_GIALLO, 2);
-	ui_testo_c(120, 43, difficile ? "Modalita difficile" : "Modalita normale",
+	ui_testo_c(120, 26, TR("PAUSA", "PAUSE"), K_GIALLO, 2);
+	ui_testo_c(120, 43, difficile ? TR("Modalita difficile", "Hard mode") : TR("Modalita normale", "Normal mode"),
 	           difficile ? K_ROSSO : K_GRIGIO, 1);
 	for (int k = 0; k < N_VOCI_PAUSA; k++) {
 		int ry = 54 + k * 12;
 		if (k == voce_pausa) ui_riga_sel(55, ry, 130);
 		ui_testo(70, ry + 2, V[k], k == voce_pausa ? K_GIALLO : K_TESTO, 1);
 	}
-	ui_aiuto("Su/Giu|voce;A|conferma;B|riprendi");
+	ui_aiuto(TR("Su/Giu|voce;A|conferma;B|riprendi", "Up/Down|item;A|confirm;B|resume"));
 }
 
 /* ---------- OPZIONI ---------- */
 static const char *const PERCENTO[VOL_MAX + 1] = {"OFF", "12%", "25%", "50%", "100%"};
 
+static const char *nome_tema_dadi(int t) {
+	static const char *const IT[N_TEMI_DADI] = {"Bianco", "Rubino", "Fuoco", "Rosa neon", "Onice", "Acqua"};
+	static const char *const EN[N_TEMI_DADI] = {"White", "Ruby", "Fire", "Neon pink", "Onyx", "Aqua"};
+	return lingua ? EN[t] : IT[t];
+}
+
+static const char *nome_sfondo(int n) {
+	static const char *const IT[N_SFONDI] = {"Cyberpunk", "Spazio", "Griglia neon", "Reattore", "Flusso dati"};
+	static const char *const EN[N_SFONDI] = {"Cyberpunk", "Deep Space", "Neon Grid", "Reactor", "Data Stream"};
+	return lingua ? EN[n] : IT[n];
+}
+
 static void disegna_opzioni(void) {
-	static const char *const NOMI[2] = {"Musica", "Effetti sonori"};
-	ui_pannello(20, 14, 200, 120);
-	ui_testo_c(120, 20, "OPZIONI", K_GIALLO, 2);
-	for (int k = 0; k < 2; k++) {
-		int v = (k == 0) ? au_vol_mus : au_vol_eff;
-		int ry = 44 + k * 32;
+	const char *const NOMI[N_OPZ] = {
+		TR("Musica", "Music"), TR("Effetti", "Effects"), TR("Lingua", "Language"),
+		TR("Colore dadi", "Dice color"), TR("Stile dadi", "Dice style"), TR("Sfondo", "Background")};
+	char val[32];
+	ui_pannello(20, 12, 200, 128);
+	ui_testo_c(120, 17, TR("OPZIONI", "OPTIONS"), K_GIALLO, 2);
+	for (int k = 0; k < N_OPZ; k++) {
+		int ry = 37 + k * 13;
 		int sel = (opz_voce == k);
-		if (sel) ui_cornice(26, ry - 3, 188, 29, K_ORO);
-		ui_testo(34, ry, NOMI[k], sel ? K_GIALLO : K_TESTO, 1);
-		ui_testo_d(206, ry, PERCENTO[v], v == 0 ? K_ROSSO : K_TESTO, 1);
-		for (int t = 0; t < VOL_MAX; t++) {
-			ui_rett(34 + t * 43, ry + 11, 39, 7, t < v ? K_VERDE : K_BARRA);
+		if (sel) ui_riga_sel(26, ry - 2, 188);
+		ui_testo(32, ry, NOMI[k], sel ? K_GIALLO : K_TESTO, 1);
+		if (k < 2) { /* volumi: quattro tacche + percentuale */
+			int v = (k == 0) ? au_vol_mus : au_vol_eff;
+			for (int t = 0; t < VOL_MAX; t++) ui_rett(106 + t * 21, ry + 1, 18, 6, t < v ? K_VERDE : K_BARRA);
+			ui_testo_d(212, ry, PERCENTO[v], v == 0 ? K_ROSSO : K_TESTO, 1);
+		} else {
+			const char *v;
+			if (k == 2) v = lingua ? "English" : "Italiano";
+			else if (k == 3) v = nome_tema_dadi(dadi_tema);
+			else if (k == 4) v = dadi_vetro ? TR("Vetro", "Glass") : TR("Pieno", "Solid");
+			else v = nome_sfondo(sfondo);
+			sprintf(val, "< %s >", v);
+			ui_testo_d(212, ry, val, sel ? K_GIALLO : K_TESTO, 1);
 		}
 	}
-	{
-		int ry = 110;
-		if (opz_voce == 2) ui_riga_sel(76, ry, 88);
-		ui_testo_c(120, ry + 2, "Indietro", opz_voce == 2 ? K_GIALLO : K_TESTO, 1);
+	ui_aiuto(TR("Su/Giu|voce;Sx/Dx|cambia;B|indietro", "Up/Down|item;Left/Right|change;B|back"));
+}
+
+/* applica un cambio alle opzioni (delta = +1/-1; con 'giro' i valori tornano a 0) */
+static void opzione_cambia(int k, int delta, int giro) {
+	if (k == 0 || k == 1) {
+		int v = (k == 0 ? au_vol_mus : au_vol_eff) + delta;
+		if (v > VOL_MAX) v = giro ? 0 : VOL_MAX;
+		if (v < 0) v = 0;
+		if (k == 0) au_set_musica(v);
+		else { au_set_effetti(v); CAMPIONE(CAMP_SELEZIONE); } /* anteprima al nuovo volume */
+		return;
 	}
-	ui_aiuto("Su/Giu|voce;Sx/Dx|volume;B|indietro");
+	VBlankIntrWait(); /* tocca la grafica: meglio dentro il VBlank */
+	if (k == 2) {
+		lingua = !lingua;
+	} else if (k == 3) {
+		dadi_tema = (dadi_tema + N_TEMI_DADI + delta) % N_TEMI_DADI;
+		carica_dadi(dadi_tema);
+	} else if (k == 4) {
+		dadi_vetro = !dadi_vetro;
+		dadi_effetto();
+	} else {
+		sfondo = (sfondo + N_SFONDI + delta) % N_SFONDI;
+		carica_tavolo(sfondo);
+	}
+	CAMPIONE(CAMP_SPOSTA);
 }
 
 /* ---------- GUIDA ---------- */
@@ -1160,7 +1229,7 @@ typedef struct {
 #define PAG_CASELLE 3
 #define PAG_SOMME 4
 #define N_PAG_GUIDA 8
-static const PaginaGuida GUIDA[N_PAG_GUIDA] = {
+static const PaginaGuida GUIDA_IT[N_PAG_GUIDA] = {
 	{"OBIETTIVO", {
 		"Davanti a te c'e' una fila di carte",
 		"nemiche. Sconfiggile tutte, fino al",
@@ -1222,6 +1291,69 @@ static const PaginaGuida GUIDA[N_PAG_GUIDA] = {
 		"R carte     L dadi     SELECT fine turno",
 		"START pausa", 0}},
 };
+static const PaginaGuida GUIDA_EN[N_PAG_GUIDA] = {
+	{"GOAL", {
+		"In front of you is a row of enemy",
+		"cards. Defeat them all, up to the",
+		"Doom Core: the last card of the deck.",
+		"",
+		"You have 20 HP: if they reach 0 you",
+		"lose. Each turn you roll dice and use",
+		"them to hit the cards or to defend.",
+		"Every defeated card gives you one",
+		"extra die (up to 10).", 0}},
+	{"THE TURN", {
+		"1  Press A to roll the dice.",
+		"2  For each die choose: reroll,",
+		"    tweak +1/-1, defend or attack.",
+		"3  SELECT ends the turn.",
+		"4  Every card in play performs the",
+		"    next step of its cycle. Total damage",
+		"    minus your defense costs you HP.",
+		"5  A new card arrives and it all",
+		"    starts again.", 0}},
+	{"REROLLS, TWEAKS, DEFENSE", {
+		"Reroll: roll that die again",
+		"(3 times per turn).",
+		"Raise / Lower: +1 or -1 to the die",
+		"(3 times per turn). A die that was",
+		"already rerolled or tweaked is final.",
+		"Defense: up to 4 dice; their sum is",
+		"subtracted from the turn's damage.",
+		"Hard mode: only 2 rerolls and",
+		"2 tweaks per turn.", 0}},
+	{"SLOTS: NUMBERS", {0}},
+	{"SLOTS: SUMS", {0}},
+	{"HOW TO ATTACK", {
+		"From a die's menu (A) pick Attack and",
+		"then a card; or on the cards screen",
+		"(R) open the card menu and pick",
+		"Attack. Then assign the dice: each one",
+		"goes in the first slot that fits.",
+		"When every slot is filled the card",
+		"loses 1 HP and those dice are spent",
+		"for the turn. B cancels.", 0}},
+	{"CYCLE, POWER, SENTENCE", {
+		"Every card has a cycle: A, B, C...",
+		"Each enemy turn it performs the next",
+		"step, then starts over. In the card",
+		"menu, View cycle lists them.",
+		"Power (P) and Sentence (S) are the two",
+		"side bars: some cards raise them and",
+		"use their value as damage. Some cards",
+		"have an effect when they fall (see",
+		"the Codex).", 0}},
+	{"DICE AND CONTROLS", {
+		"Under the dice: R = rerolled,",
+		"+ = tweaked, D = defending,",
+		"* = assigned to an attack,",
+		"X = already used this turn.",
+		"",
+		"A roll / menu     B back",
+		"R cards     L dice     SELECT end turn",
+		"START pause", 0}},
+};
+#define GUIDA (lingua ? GUIDA_EN : GUIDA_IT)
 
 static void guida_casella(int y, Casella c, const char *testo) {
 	ui_casella(16, y, c, 0);
@@ -1238,18 +1370,18 @@ static void disegna_guida(void) {
 	if (guida_pag == PAG_CASELLE) {
 		static const Casella C4 = {'=', 4, 0}, C45 = {'o', 4, 5}, CM = {'<', 3, 0},
 		                     CP = {'>', 3, 0}, CU = {'~', 0, 0};
-		guida_casella(28, C4, "Un dado che vale esattamente 4");
-		guida_casella(44, C45, "Un dado che vale 4 oppure 5");
-		guida_casella(60, CM, "Un dado minore di 3");
-		guida_casella(76, CP, "Un dado maggiore di 3");
-		guida_casella(92, CU, "Due dadi uguali tra loro (valore libero)");
-		ui_testo_wrap(120, 120, 212, "Ogni carta mostra le caselle che servono.", K_GRIGIO, 1, 1);
+		guida_casella(28, C4, TR("Un dado che vale esattamente 4", "A die showing exactly 4"));
+		guida_casella(44, C45, TR("Un dado che vale 4 oppure 5", "A die showing 4 or 5"));
+		guida_casella(60, CM, TR("Un dado minore di 3", "A die lower than 3"));
+		guida_casella(76, CP, TR("Un dado maggiore di 3", "A die higher than 3"));
+		guida_casella(92, CU, TR("Due dadi uguali tra loro (valore libero)", "Two dice that match (any value)"));
+		ui_testo_wrap(120, 120, 212, TR("Ogni carta mostra le caselle che servono.", "Each card shows the slots it needs."), K_GRIGIO, 1, 1);
 	} else if (guida_pag == PAG_SOMME) {
 		static const Casella A = {'+', 0, 0}, B = {'+', 1, 0}, S = {'+', 2, 0};
 		ui_casella(16, 28, A, 0);
 		ui_casella(44, 28, B, 0);
 		ui_casella(72, 28, S, 0);
-		const char *const R[] = {
+		const char *const R_IT[] = {
 			"a e b sono due dadi qualsiasi; il",
 			"terzo dado deve valere a+b.",
 			"Esempio: 2 e 3, poi un 5.",
@@ -1258,30 +1390,40 @@ static void disegna_guida(void) {
 			"I dadi si assegnano da soli alla prima",
 			"casella adatta, quindi conviene",
 			"metterli nell'ordine giusto.", 0};
+		const char *const R_EN[] = {
+			"a and b are any two dice; the third",
+			"die must equal a+b.",
+			"Example: 2 and 3, then a 5.",
+			"a and b are at most 5 and their sum",
+			"at most 6.",
+			"Dice go to the first slot that fits,",
+			"so place them in the right order.",
+			0};
+		const char *const *R = lingua ? R_EN : R_IT;
 		for (int k = 0; R[k]; k++) ui_testo(14, 46 + k * 10, R[k], K_TESTO, 1);
 	} else {
 		for (int k = 0; g->r[k]; k++) ui_testo(14, 26 + k * 10, g->r[k], K_TESTO, 1);
 	}
-	ui_aiuto("Sx/Dx|pagina;B|indietro");
+	ui_aiuto(TR("Sx/Dx|pagina;B|indietro", "Left/Right|page;B|back"));
 }
 
 static void disegna_conferma(void) {
 	char b[40];
 	ui_pannello(30, 44, 180, 48);
-	ui_testo_c(120, 52, "Finire il turno?", K_GIALLO, 1);
+	ui_testo_c(120, 52, TR("Finire il turno?", "End the turn?"), K_GIALLO, 1);
 	if (!tirato) {
-		ui_testo_c(120, 66, "Non hai ancora tirato i dadi", K_TESTO, 1);
+		ui_testo_c(120, 66, TR("Non hai ancora tirato i dadi", "You haven't rolled the dice yet"), K_TESTO, 1);
 	} else {
 		int liberi = 0;
 		for (int i = 0; i < n_attivi; i++) {
 			if (stato_dado[i] == 0) liberi++;
 		}
-		sprintf(b, "Dadi ancora liberi: %d", liberi);
+		sprintf(b, TR("Dadi ancora liberi: %d", "Free dice left: %d"), liberi);
 		ui_testo_c(120, 66, b, K_TESTO, 1);
-		sprintf(b, "Difesa attuale: %d", difesa_somma());
+		sprintf(b, TR("Difesa attuale: %d", "Current defense: %d"), difesa_somma());
 		ui_testo_c(120, 77, b, K_BLU, 1);
 	}
-	ui_aiuto("A|conferma;B|annulla");
+	ui_aiuto(TR("A|conferma;B|annulla", "A|confirm;B|cancel"));
 }
 
 static void disegna_pannelli(void) {
@@ -1296,8 +1438,8 @@ static void disegna_pannelli(void) {
 			disegna_codex();
 		} else {
 			char voce_diff[32];
-			sprintf(voce_diff, "Difficolta: < %s >", difficile ? "Difficile" : "Normale");
-			const char *const VOCE_TITOLO[N_VOCI_TITOLO] = {"Nuova Partita", voce_diff, "Codex", "Guida", "Opzioni"};
+			sprintf(voce_diff, TR("Difficolta: < %s >", "Difficulty: < %s >"), difficile ? TR("Difficile", "Hard") : TR("Normale", "Normal"));
+			const char *const VOCE_TITOLO[N_VOCI_TITOLO] = {TR("Nuova Partita", "New Game"), voce_diff, "Codex", TR("Guida", "Guide"), TR("Opzioni", "Options")};
 
 			const int dy = 12; /* riquadro centrato in verticale */
 			ui_pannello(14, 14 + dy, 212, 114);
@@ -1323,10 +1465,10 @@ static void disegna_pannelli(void) {
 		}
 	} else if (vinto || perso) {
 		ui_pannello(40, 48, 160, 64);
-		ui_testo_c(120, 62, vinto ? "HAI VINTO!" : "HAI PERSO",
+		ui_testo_c(120, 62, vinto ? TR("HAI VINTO!", "YOU WIN!") : TR("HAI PERSO", "YOU LOSE"),
 		           vinto ? K_VERDE : K_ROSSO, 2);
-		if (difficile) ui_testo_c(120, 78, "Modalita difficile", K_ROSSO, 1);
-		ui_testo_c(120, 90, "START: nuova partita", K_TESTO, 1);
+		if (difficile) ui_testo_c(120, 78, TR("Modalita difficile", "Hard mode"), K_ROSSO, 1);
+		ui_testo_c(120, 90, TR("START: nuova partita", "START: new game"), K_TESTO, 1);
 	} else if (pausa) {
 		ui_hud();
 		disegna_pausa();
@@ -1429,8 +1571,9 @@ int main(void) {
 	*(volatile unsigned short *)0x04000000 = 0x0080;
 	sprite_nascondi_tutti();
 	carica_grafica();
-	carica_dadi();
-	carica_tavolo();
+	carica_dadi(dadi_tema);
+	dadi_effetto();
+	carica_tavolo(sfondo);
 	ui_init();
 	disegna();
 	*(volatile unsigned short *)0x04000000 = (1 << 6) | (1 << 8) | (1 << 9) | (1 << 12);
@@ -1443,38 +1586,42 @@ int main(void) {
 		frame++;
 		rng32();
 		au_aggiorna();
+		{ /* animazione dei dadi che rotolano: solo gli sprite, subito nel VBlank */
+			int anim = 0;
+			for (int i = 0; i < MAX_DADI; i++) {
+				if (anim_dado[i] <= 0) continue;
+				if ((anim_dado[i] & 1) == 0) {
+					anim_seme = anim_seme * 1664525u + 1013904223u;
+					anim_val[i] = 1 + (int)((anim_seme >> 16) % 6);
+				}
+				anim_dado[i]--;
+				anim = 1;
+			}
+			if (anim) aggiorna_sprite();
+		}
 		scanKeys();
 		u16 premuti = keysDown();
 		int cambiato = 0;
 
 		if (opzioni) {
 			if (premuti & KEY_UP) {
-				opz_voce = (opz_voce + 2) % 3;
+				opz_voce = (opz_voce + N_OPZ - 1) % N_OPZ;
 				CAMPIONE(CAMP_SPOSTA);
 				cambiato = 1;
 			}
 			if (premuti & KEY_DOWN) {
-				opz_voce = (opz_voce + 1) % 3;
+				opz_voce = (opz_voce + 1) % N_OPZ;
 				CAMPIONE(CAMP_SPOSTA);
 				cambiato = 1;
 			}
 			int delta = ((premuti & KEY_RIGHT) ? 1 : 0) - ((premuti & KEY_LEFT) ? 1 : 0);
-			if ((premuti & KEY_A) && opz_voce < 2) delta = 1; /* A fa girare i livelli */
-			if (delta && opz_voce == 0) {
-				int v = au_vol_mus + delta;
-				if (v > VOL_MAX) v = (premuti & KEY_A) ? 0 : VOL_MAX;
-				if (v < 0) v = 0;
-				au_set_musica(v);
-				cambiato = 1;
-			} else if (delta && opz_voce == 1) {
-				int v = au_vol_eff + delta;
-				if (v > VOL_MAX) v = (premuti & KEY_A) ? 0 : VOL_MAX;
-				if (v < 0) v = 0;
-				au_set_effetti(v);
-				CAMPIONE(CAMP_SELEZIONE); /* anteprima al nuovo volume */
+			int giro = 0;
+			if (premuti & KEY_A) { delta = 1; giro = 1; } /* A fa girare i valori */
+			if (delta) {
+				opzione_cambia(opz_voce, delta, giro);
 				cambiato = 1;
 			}
-			if ((premuti & KEY_B) || ((premuti & KEY_A) && opz_voce == 2)) {
+			if (premuti & KEY_B) {
 				opzioni = 0;
 				CAMPIONE(CAMP_DESELEZIONE);
 				cambiato = 1;

@@ -16,6 +16,8 @@ static const unsigned short MASCHERE_DADO[7] = {
 	(1 << 0) | (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 8),
 };
 
+/* corpo del dado per stato: [0] normale (cambia col tema), [1] difesa, [2] usato,
+   [3] assegnato, [4] rilanciato, [5] ritoccato */
 static const unsigned short CORPO_DADO[6] = {
 	COL5(30, 30, 29),
 	COL5(10, 20, 29),
@@ -24,6 +26,27 @@ static const unsigned short CORPO_DADO[6] = {
 	COL5(13, 27, 13),
 	COL5(24, 17, 29),
 };
+
+/* temi del dado normale: corpo, puntini, riflesso dei puntini, contorno (0 = scurito) */
+#define N_TEMI_DADI 6
+typedef struct { unsigned short corpo, punti, riflesso, contorno; } TemaDado;
+static const TemaDado TEMI_DADI[N_TEMI_DADI] = {
+	{COL5(30, 30, 29), COL5(2, 2, 3), COL5(15, 15, 18), 0},          /* bianco */
+	{COL5(29, 7, 10), COL5(4, 1, 2), COL5(20, 5, 7), 0},             /* rubino */
+	{COL5(31, 18, 4), COL5(5, 2, 1), COL5(22, 11, 3), 0},            /* fuoco */
+	{COL5(30, 12, 24), COL5(5, 1, 5), COL5(21, 7, 17), 0},           /* rosa neon */
+	{COL5(7, 7, 10), COL5(31, 31, 26), COL5(22, 22, 31), COL5(18, 20, 27)}, /* onice */
+	{COL5(10, 27, 25), COL5(1, 4, 4), COL5(6, 17, 16), 0},           /* acqua */
+};
+
+/* 0 = dadi pieni, 1 = vetro (sprite semitrasparenti sopra lo sfondo) */
+static int dadi_vetro = 0;
+
+/* alpha blending dell'hardware: gli sprite "semitrasparenti" si fondono con BG0/BG1 */
+static void dadi_effetto(void) {
+	*(volatile unsigned short *)0x04000050 = dadi_vetro ? ((1 << 8) | (1 << 9) | (1 << 13)) : 0;
+	*(volatile unsigned short *)0x04000052 = 11 | (5 << 8); /* sprite 11/16 + sfondo 5/16 */
+}
 
 static unsigned short schiarisci(unsigned short c) {
 	int r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
@@ -51,22 +74,23 @@ static int dado_dentro(int x, int y, int w, int h) {
 	return dx * dx + dy * dy <= r * r + r;
 }
 
-static void carica_dadi(void) {
+static void carica_dadi(int tema) {
 	volatile unsigned short *pal = (volatile unsigned short *)0x05000200;
 	volatile unsigned int *vram = (volatile unsigned int *)0x06010000;
 	static const int POS[3] = {2, 6, 10};
 	unsigned char img[16][16];
 
 	for (int b = 1; b <= 6; b++) {
-		unsigned short corpo = CORPO_DADO[b - 1];
+		const TemaDado *t = &TEMI_DADI[tema];
+		unsigned short corpo = (b == 1) ? t->corpo : CORPO_DADO[b - 1];
 		pal[b * 16 + 0] = 0;
 		pal[b * 16 + 1] = corpo;
-		pal[b * 16 + 2] = scurisci(scurisci(corpo));
-		pal[b * 16 + 3] = COL5(2, 2, 3);
+		pal[b * 16 + 2] = (b == 1 && t->contorno) ? t->contorno : scurisci(scurisci(corpo));
+		pal[b * 16 + 3] = (b == 1) ? t->punti : COL5(2, 2, 3);
 		pal[b * 16 + 4] = schiarisci(corpo);
 		pal[b * 16 + 5] = scurisci(corpo);
 		pal[b * 16 + 6] = COL5(1, 1, 2);
-		pal[b * 16 + 7] = COL5(15, 15, 18);
+		pal[b * 16 + 7] = (b == 1) ? t->riflesso : COL5(15, 15, 18);
 	}
 
 	for (int f = 0; f < 7; f++) {
@@ -117,7 +141,7 @@ static void carica_dadi(void) {
 
 static void sprite_dado(int slot, int x, int y, int valore, int banco) {
 	volatile unsigned short *oam = (volatile unsigned short *)0x07000000;
-	oam[slot * 4 + 0] = (unsigned short)(y & 0xFF);
+	oam[slot * 4 + 0] = (unsigned short)((y & 0xFF) | (dadi_vetro ? (1 << 10) : 0));
 	oam[slot * 4 + 1] = (unsigned short)((x & 0x1FF) | (1 << 14));
 	oam[slot * 4 + 2] = (unsigned short)((TILE_DADI + valore * 4) | (banco << 12));
 }
