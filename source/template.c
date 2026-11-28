@@ -805,10 +805,11 @@ static void ui_casella(int x, int y, Casella c, int piena) {
 		ui_testo(cx - 2, dy, "/", col, 1);
 		ui_dadino(cx + 3, dy, c.val2, piena);
 	} else if (c.tipo == '~') {
-		ui_dadino(cx - 10, dy, 0, piena);
-		ui_rett(cx - 2, dy + 2, 4, 1, col);
-		ui_rett(cx - 2, dy + 4, 4, 1, col);
-		ui_dadino(cx + 3, dy, 0, piena);
+		/* una sola faccia per casella: le due caselle '~' insieme
+		   significano "due dadi uguali" */
+		ui_dadino(cx - 3, dy, 0, piena);
+		ui_rett(cx - 2, dy + 2, 5, 1, piena ? K_VERDE : K_PANNELLO);
+		ui_rett(cx - 2, dy + 4, 5, 1, piena ? K_VERDE : K_PANNELLO);
 	} else if (c.tipo == '<' || c.tipo == '>') {
 		ui_testo(cx - 8, dy, c.tipo == '<' ? "<" : ">", col, 1);
 		ui_dadino(cx - 1, dy, c.val, piena);
