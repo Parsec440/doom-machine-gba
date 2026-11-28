@@ -749,17 +749,55 @@ static void aggiorna_sprite(void) {
 #define CASELLA_W 24
 #define CASELLA_P 28 /* passo tra una casella e la successiva */
 
+/* bit (riga*3+col) su griglia 3x3 */
+static const unsigned short MASCHERA_DADO[7] = {0, 0x010, 0x101, 0x111, 0x145, 0x155, 0x1C7};
+
+/* dado decorativo 15x15 con punti 3x3 */
+static void ui_dado_grande(int x, int y, int v, int bordo) {
+	ui_rett(x, y, 15, 15, K_TESTO);
+	ui_cornice(x, y, 15, 15, bordo);
+	ui_px(x + 1, y + 1, K_BARRA); ui_px(x + 13, y + 1, K_BARRA);
+	ui_px(x + 1, y + 13, K_BARRA); ui_px(x + 13, y + 13, K_BARRA);
+	for (int r = 0; r < 3; r++)
+		for (int k = 0; k < 3; k++)
+			if (MASCHERA_DADO[v] & (1 << (r * 3 + k)))
+				ui_rett(x + 2 + k * 4, y + 2 + r * 4, 3, 3, K_PANNELLO);
+}
+
+/* dadino 7x7: v=0 faccia vuota, 1..6 punti */
+static void ui_dadino(int x, int y, int v, int piena) {
+	const unsigned short *M = MASCHERA_DADO;
+	ui_rett(x, y, 7, 7, piena ? K_PANNELLO : K_TESTO);
+	ui_px(x, y, K_BARRA); ui_px(x + 6, y, K_BARRA);
+	ui_px(x, y + 6, K_BARRA); ui_px(x + 6, y + 6, K_BARRA);
+	for (int r = 0; r < 3; r++)
+		for (int k = 0; k < 3; k++)
+			if (M[v] & (1 << (r * 3 + k)))
+				ui_px(x + 1 + k * 2, y + 1 + r * 2, piena ? K_VERDE : K_PANNELLO);
+}
+
 static void ui_casella(int x, int y, Casella c, int piena) {
-	char t[8];
-	if (c.tipo == '=') sprintf(t, "%d", c.val);
-	else if (c.tipo == 'o') sprintf(t, "%d/%d", c.val, c.val2);
-	else if (c.tipo == '~') sprintf(t, "##");
-	else if (c.tipo == '<') sprintf(t, "<%d", c.val);
-	else if (c.tipo == '+') strcpy(t, c.val == 2 ? "a+b" : (c.val == 1 ? "b" : "a"));
-	else sprintf(t, ">%d", c.val);
 	ui_rett(x, y, CASELLA_W, 11, piena ? K_VERDE : K_BARRA);
 	ui_cornice(x, y, CASELLA_W, 11, K_ORO);
-	ui_testo_c(x + CASELLA_W / 2, y + 2, t, piena ? K_PANNELLO : K_TESTO, 1);
+	int col = piena ? K_PANNELLO : K_TESTO;
+	int cx = x + CASELLA_W / 2, dy = y + 2;
+	if (c.tipo == '=') {
+		ui_dadino(cx - 3, dy, c.val, piena);
+	} else if (c.tipo == 'o') {
+		ui_dadino(cx - 10, dy, c.val, piena);
+		ui_testo(cx - 2, dy, "/", col, 1);
+		ui_dadino(cx + 3, dy, c.val2, piena);
+	} else if (c.tipo == '~') {
+		ui_dadino(cx - 10, dy, 0, piena);
+		ui_rett(cx - 2, dy + 2, 4, 1, col);
+		ui_rett(cx - 2, dy + 4, 4, 1, col);
+		ui_dadino(cx + 3, dy, 0, piena);
+	} else if (c.tipo == '<' || c.tipo == '>') {
+		ui_testo(cx - 8, dy, c.tipo == '<' ? "<" : ">", col, 1);
+		ui_dadino(cx - 1, dy, c.val, piena);
+	} else {
+		ui_testo_c(cx, dy, c.val == 2 ? "a+b" : (c.val == 1 ? "b" : "a"), col, 1);
+	}
 }
 
 /* stampa un testo andando a capo (una volta sola) se non entra in maxw,
@@ -1453,14 +1491,26 @@ static void disegna_pannelli(void) {
 			ui_testo_c(119, 51 + dy, "MACHINE", K_LUCE, 2);
 			ui_testo_c(120, 52 + dy, "MACHINE", K_ROSSO, 2);
 
+			/* dadi decorativi ai lati del logo */
+			ui_dado_grande(26, 30 + dy, 5, K_GIALLO);
+			ui_dado_grande(199, 30 + dy, 2, K_GIALLO);
+			ui_dado_grande(34, 52 + dy, 3, K_ROSSO);
+			ui_dado_grande(191, 52 + dy, 6, K_ROSSO);
+
+			/* filetto con rombo centrale sotto il logo */
+			ui_rett(40, 69 + dy, 74, 1, K_ORO);
+			ui_rett(126, 69 + dy, 74, 1, K_ORO);
+			ui_rett(118, 68 + dy, 4, 3, K_GIALLO);
+			ui_rett(119, 67 + dy, 2, 5, K_GIALLO);
+
 			for (int k = 0; k < N_VOCI_TITOLO; k++) {
-				int ry = 68 + dy + k * 11;
+				int ry = 73 + dy + k * 10;
 				/* la barra luminosa e' larga quanto la scritta (piu' un
 				   margine), cosi' la ingloba sempre per intero */
 				int mw = ui_larghezza(VOCE_TITOLO[k], 1) + 18;
 				if (k == titolo_voce) ui_riga_sel(120 - mw / 2, ry, mw);
 				ui_testo_c(120, ry + 2, VOCE_TITOLO[k],
-				           k == titolo_voce ? K_GIALLO : (k == 1 && difficile ? K_ROSSO : K_TESTO), 1);
+				           k == titolo_voce ? K_GIALLO : (k == 1 && difficile ? K_ROSSO : K_TURCHESE), 1);
 			}
 		}
 	} else if (vinto || perso) {

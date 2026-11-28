@@ -248,22 +248,43 @@ static int ui_testo_d(int xr, int y, const char *s, int c, int scala) {
 	return ui_testo(xr - ui_larghezza(s, scala), y, s, c, scala);
 }
 
+/* copia di 'n' parole da 32 bit con il DMA 3 (sulla console e' molto piu'
+   veloce del ciclo: serve a stare dentro il VBlank). Sul PC e' un ciclo. */
+static void dma3_copia(volatile void *dst, const void *src, unsigned int n) {
+#ifdef __arm__
+	volatile unsigned int *r = (volatile unsigned int *)0x040000D4;
+	asm volatile("" ::: "memory");
+	r[0] = (unsigned int)src;
+	r[1] = (unsigned int)dst;
+	r[2] = n | (1u << 26) | (1u << 31); /* 32 bit, parte subito */
+	asm volatile("nop\n\tnop" ::: "memory"); /* la CPU resta ferma finche' il DMA finisce */
+#else
+	volatile unsigned int *d = (volatile unsigned int *)dst;
+	const unsigned int *sr = (const unsigned int *)src;
+	for (unsigned int i = 0; i < n; i++) d[i] = sr[i];
+#endif
+}
+
 static void ui_carica(void) {
-	volatile unsigned int *vram = (volatile unsigned int *)0x06000000;
-	for (int i = 0; i < N_PAROLE; i++) vram[i] = tela[i];
+	dma3_copia((volatile void *)0x06000000, tela, N_PAROLE);
 }
 
 #define TILE_VUOTO (TILE_COL * TILE_RIG + TILE_RIG) /* 620 */
 
 /* mappa dello sfondo: ogni tile punta a se stesso, fuori dalla grafica c'e'
    il tile vuoto (cosi' lo scorrimento non mostra spazzatura) */
-static void ui_mappa_base(void) {
-	volatile unsigned short *map = (volatile unsigned short *)0x0600F000;
+static unsigned short ui_mappa_tab[32 * 32] __attribute__((aligned(4)));
+
+static void ui_mappa_prepara(void) {
 	for (int ty = 0; ty < 32; ty++) {
 		for (int tx = 0; tx < 32; tx++) {
-			map[ty * 32 + tx] = (tx < TILE_COL && ty < TILE_RIG) ? ty * TILE_COL + tx : TILE_VUOTO;
+			ui_mappa_tab[ty * 32 + tx] = (unsigned short)((tx < TILE_COL && ty < TILE_RIG) ? ty * TILE_COL + tx : TILE_VUOTO);
 		}
 	}
+}
+
+static void ui_mappa_base(void) {
+	dma3_copia((volatile void *)0x0600F000, ui_mappa_tab, 32 * 32 / 2);
 }
 
 static void ui_init(void) {
@@ -289,6 +310,7 @@ static void ui_init(void) {
 	   scorrimento tra schermate: 600-619 colonna di riserva, 620 tile vuoto */
 	volatile unsigned int *vram = (volatile unsigned int *)0x06000000;
 	for (int i = N_PAROLE; i < (TILE_VUOTO + 1) * 8; i++) vram[i] = 0;
+	ui_mappa_prepara();
 	ui_mappa_base();
 
 	*(volatile unsigned short *)0x04000008 = (30 << 8);
