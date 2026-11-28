@@ -11,6 +11,7 @@
 #include "ui.h"
 #include "audio.h"
 #include "transizione.h"
+#include "animazioni.h"
 
 /* lingua dell'interfaccia: 0 = italiano, 1 = inglese (scelta nelle Opzioni) */
 static int lingua = 0;
@@ -298,6 +299,10 @@ static int ultima_difesa = 0;
 
 static int attacco = 0;
 static int bersaglio = 0;
+/* ultima carta colpita da assegna(): sconfitta() la toglie subito dal campo,
+   ma l'animazione (e il riquadro dell'attacco, finche' dura) la mostra ancora */
+static int colpita_idx = 0;
+static int colpita_pv = 0; /* PV dopo il colpo (0 se sconfitta) */
 static int riempita[MAX_CAS];
 static int dado_in[MAX_CAS];
 
@@ -511,7 +516,9 @@ static int assegna(void) {
 	}
 	for (int k = 0; k < c->n_cas; k++) stato_dado[dado_in[k]] = 2;
 	attacco = 0;
+	colpita_idx = campo[bersaglio];
 	pv_campo[bersaglio]--;
+	colpita_pv = pv_campo[bersaglio] > 0 ? pv_campo[bersaglio] : 0;
 	if (pv_campo[bersaglio] <= 0) {
 		sconfitta(bersaglio);
 		return 3;
@@ -519,12 +526,15 @@ static int assegna(void) {
 	return 2;
 }
 
+/* suono e animazione partono insieme, nello stesso fotogramma; durante
+   l'animazione il loop principale ignora i tasti */
 static void esito_assegna(int r) {
 	if (vinto) SUONA(S_VITTORIA);
 	else if (r == 3) SUONA(S_CARTA_KO);
 	else if (r == 2) SUONA(S_COLPO);
 	else if (r == 1) CAMPIONE(CAMP_SELEZIONE);
 	else CAMPIONE(CAMP_ERRORE);
+	if (r == 2 || r == 3) fx_avvia(colpita_idx < 0 ? N_POOL : colpita_idx, r == 3);
 }
 
 static void costruisci_menu(void) {
@@ -728,7 +738,7 @@ static void aggiorna_sprite(void) {
 		}
 		return;
 	}
-	if (vinto || perso) return;
+	if ((vinto || perso) && !fx_attivo()) return; /* l'ultima carta cade prima della schermata finale */
 	if (pausa || conferma) return;
 
 	if (vista == 1) {
@@ -743,7 +753,7 @@ static void aggiorna_sprite(void) {
 			}
 		}
 	} else {
-		if (attacco) sprite_set(0, 28, 40, tile_carta(campo[bersaglio]));
+		if (attacco) sprite_set(0, ATT_X, ATT_Y, tile_carta(campo[bersaglio]));
 		int q = tirato ? n_attivi : dadi_disponibili();
 		for (int i = 0; i < q; i++) {
 			int x = dado_x(i, q);
@@ -941,7 +951,11 @@ static void disegna_dadi(void) {
 	char b[64];
 	int q = tirato ? n_attivi : dadi_disponibili();
 
-	if (!attacco && !menu_aperto) {
+	/* durante l'animazione di una carta colpita il riquadro dell'attacco resta
+	   (con i PV aggiornati) e il danno in arrivo non si mostra */
+	int riquadro = attacco || fx_attivo();
+
+	if (!riquadro && !menu_aperto) {
 		int lordo = danno_previsto();
 		int netto = lordo - difesa_somma();
 		if (netto < 0) netto = 0;
@@ -970,17 +984,19 @@ static void disegna_dadi(void) {
 		}
 	}
 
-	if (attacco) {
-		const Carta *c = prendi(campo[bersaglio]);
+	if (riquadro) {
+		const Carta *c = prendi(attacco ? campo[bersaglio] : colpita_idx);
+		int pv = attacco ? pv_campo[bersaglio] : colpita_pv;
 		ui_pannello(20, 30, 200, 56);
-		fondo_carta(28, 40, K_BORDO);
+		fondo_carta(ATT_X, ATT_Y, K_BORDO);
 		ui_testo(70, 36, c->nome, K_GIALLO, 1);
-		ui_barra(70, 47, 90, 5, pv_campo[bersaglio], c->pv, K_ROSSO);
-		sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv_campo[bersaglio], c->pv);
+		ui_barra(70, 47, 90, 5, pv, c->pv, K_ROSSO);
+		sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv, c->pv);
 		ui_testo(168, 45, b, K_TESTO, 1);
 		ui_testo(70, 57, TR("Servono", "Needs"), K_GRIGIO, 1);
 		for (int k = 0; k < c->n_cas; k++) {
-			ui_casella(70 + CASELLA_P * k, 68, c->cas[k], riempita[k]);
+			/* a colpo riuscito tutte le caselle sono piene (riempita[] resta a 1) */
+			ui_casella(70 + CASELLA_P * k, 68, c->cas[k], attacco ? riempita[k] : 1);
 		}
 	}
 
@@ -1536,7 +1552,7 @@ static void disegna_pannelli(void) {
 				           k == titolo_voce ? K_GIALLO : (k == 1 && difficile ? K_ROSSO : K_TURCHESE), 1);
 			}
 		}
-	} else if (vinto || perso) {
+	} else if ((vinto || perso) && !fx_attivo()) {
 		ui_pannello(40, 48, 160, 64);
 		ui_testo_c(120, 62, vinto ? TR("HAI VINTO!", "YOU WIN!") : TR("HAI PERSO", "YOU LOSE"),
 		           vinto ? K_VERDE : K_ROSSO, 2);
@@ -1566,6 +1582,7 @@ static int schermata_id(void) {
 	if (opzioni) return 7;
 	if (guida) return 8;
 	if (!iniziata) return codex ? 1 : 0;
+	if (fx_attivo()) return 2; /* l'ultimo colpo si vede ancora sulla schermata dadi */
 	if (vinto || perso) return 6;
 	if (pausa || conferma) return 9;
 	if (vista == 0) return 2;
@@ -1593,6 +1610,8 @@ static void disegna(void) {
 	if (dir) {
 		tr_leggi_oam(oam_b);
 		tr_scrivi_oam(oam_a); /* finche' la nuova schermata non entra restano gli sprite vecchi */
+	} else if (fx_attivo()) {
+		fx_disegna(); /* aggiorna_sprite() ha nascosto la carta: ricompare subito come fantasma */
 	}
 	disegna_pannelli();
 	if (dir) transizione(dir);
@@ -1600,6 +1619,7 @@ static void disegna(void) {
 }
 
 static void nuova_partita(void) {
+	fx_ferma();
 	prepara_mazzo();
 	n_dadi = 5;
 	n_attivi = 5;
@@ -1645,6 +1665,7 @@ int main(void) {
 	sprite_nascondi_tutti();
 	carica_grafica();
 	carica_dadi(dadi_tema);
+	carica_fx();
 	dadi_effetto();
 	carica_tavolo(sfondo);
 	ui_init();
@@ -1671,6 +1692,15 @@ int main(void) {
 				anim = 1;
 			}
 			if (anim) aggiorna_sprite();
+		}
+		if (fx_attivo()) {
+			/* colpo o morte di una carta in corso: input bloccato, i tasti si
+			   leggono e si scartano; alla fine un solo ridisegno dello stato vero */
+			int finita = fx_avanza();
+			scanKeys();
+			(void)keysDown();
+			if (finita) disegna();
+			continue;
 		}
 		scanKeys();
 		u16 premuti = keysDown();
