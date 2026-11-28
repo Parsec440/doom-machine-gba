@@ -1038,7 +1038,7 @@ static void disegna_dadi(void) {
 	} else if (menu_aperto) {
 		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto(TR("Sx/Dx|dado;A|menu;R|carte;SELECT|fine", "D-pad|die;A|menu;R|cards;SELECT|end"));
+		ui_aiuto(TR("Sx/Dx|dado;A|seleziona;R|carte;SELECT|fine", "D-pad|die;A|select;R|cards;SELECT|end"));
 	}
 }
 
@@ -1133,7 +1133,7 @@ static void disegna_carte(void) {
 	if (carta_menu) {
 		ui_aiuto(TR("Su/Giu|voce;A|conferma;B|chiudi", "Up/Down|item;A|confirm;B|close"));
 	} else {
-		ui_aiuto(TR("Sx/Dx|carta;A|menu;L|dadi;SELECT|fine", "D-pad|card;A|menu;L|dice;SELECT|end"));
+		ui_aiuto(TR("Sx/Dx|carta;A|seleziona;L|dadi;SELECT|fine", "D-pad|card;A|select;L|dice;SELECT|end"));
 	}
 }
 
