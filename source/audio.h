@@ -241,7 +241,9 @@ static const Nota S_RITOCCO[] = { NT(1175, 3), NL(1568, 8) };
 static const Nota S_DIFESA[] = { NT(392, 3), NT(523, 3), NDL(659, 330, 12) };
 
 /* combattimento */
-static const Nota S_COLPO[] = { NR(0x32, 3, 2), NT(262, 3), NT(196, 6) };
+/* colpo su una carta: schiocco di rumore, tonfo grave che scende */
+static const Nota S_COLPO[] = { NR(0x22, 2, 1), ND(330, 165, 2), NR(0x32, 3, 2),
+                                ND(147, 98, 4), NDL(110, 73, 10) };
 static const Nota S_CARTA_KO[] = { NR(0x32, 3, 2), NT(523, 3), NT(659, 3),
                                    NT(784, 3), NDL(1047, 523, 16) };
 static const Nota S_DANNO[] = { NR(0x32, 4, 2), NT(247, 4), NT(196, 4), NL(147, 14) };
