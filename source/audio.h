@@ -30,6 +30,7 @@ typedef struct {
 
 #include "audio_campioni.h"
 #include "musica.h"
+#include "lofi.h"
 /* DS A = effetti (DMA 1), DS B = musica (DMA 2), entrambi sul timer 0 a 16384 Hz;
    il timer 1 conta in cascata i campioni usciti (orologio per le durate).
 
@@ -41,8 +42,11 @@ typedef struct {
 #define CAMPIONE(id) au_campione(id)
 extern const unsigned char musica_bin[];        /* data/musica.bin (Makefile: DATA) */
 extern const unsigned char musica_basso_bin[];  /* data/musica_basso.bin */
+extern const unsigned char lofi_bin[];          /* data/lofi.bin (brano 1) */
+extern const unsigned char lofi_basso_bin[];    /* data/lofi_basso.bin */
 
 static int au_vol_eff = VOL_MAX; /* volume degli effetti 0-4 */
+static int au_brano = 0;         /* brano della musica: 0 = originale, 1 = lofi */
 static int au_vol_mus = 3;       /* volume della musica 0-4 (3 = come prima: 50%) */
 
 /* SOUNDCNT_H: PSG 100%, DS A 100%, DS B 100% o 50% secondo il livello, tutto su L+R */
@@ -95,8 +99,11 @@ static int au_mus_pos = 0;           /* campioni di musica gia' usciti */
 static unsigned short au_mus_tick = 0;
 
 static const unsigned char *au_mus_base(void) {
+	if (au_brano) return (au_vol_mus >= 3) ? lofi_bin : lofi_basso_bin;
 	return (au_vol_mus >= 3) ? musica_bin : musica_basso_bin; /* 4-3: normale, 2-1: a 1/4 */
 }
+
+static int au_mus_len(void) { return au_brano ? LOFI_LEN : MUS_LEN; }
 
 /* (ri)parte dal campione 'pos' del brano; la FIFO si svuota solo con 'reset' */
 static void au_musica_vai(int pos, int reset) {
@@ -127,8 +134,8 @@ static void au_musica_aggiorna(void) {
 	unsigned short t = AU_TICK();
 	au_mus_pos += (unsigned short)(t - au_mus_tick);
 	au_mus_tick = t;
-	if (au_mus_pos >= MUS_LEN) {
-		au_mus_pos -= MUS_LEN;
+	if (au_mus_pos >= au_mus_len()) {
+		au_mus_pos -= au_mus_len();
 		if (au_vol_mus != 0) au_musica_vai(au_mus_pos, 0);
 	}
 }
@@ -140,6 +147,14 @@ static void au_set_musica(int v) {
 	au_vol_mus = v < 0 ? 0 : (v > VOL_MAX ? VOL_MAX : v);
 	if (au_vol_mus != 0) au_musica_vai(au_mus_pos, era_muta);
 	else au_musica_vai(0, 0);
+}
+
+/* cambia il brano (0 = originale, 1 = lofi): riparte dall'inizio */
+static void au_set_brano(int b) {
+	au_brano = b ? 1 : 0;
+	au_mus_pos = 0;
+	au_mus_tick = AU_TICK();
+	au_musica_vai(0, 1);
 }
 
 /* cambia il volume degli effetti (0-4): PSG col volume generale, campioni

@@ -279,7 +279,7 @@ static int codex = 0;       /* 1 = si sta sfogliando il Codex delle carte */
 static int codex_cursore = 0;
 static int opzioni = 0;  /* 1 = schermata Opzioni (dal titolo o dalla pausa) */
 static int opz_voce = 0; /* riga selezionata: vedi N_OPZ */
-#define N_OPZ 6          /* Musica, Effetti, Lingua, Colore dadi, Stile dadi, Sfondo */
+#define N_OPZ 7          /* Musica, Effetti, Lingua, Colore dadi, Stile dadi, Sfondo, Brano */
 static int dadi_tema = 0; /* colore del dado normale (0..N_TEMI_DADI-1) */
 static int sfondo = 0;    /* sfondo del tavolo (0..N_SFONDI-1) */
 /* animazione del lancio: fotogrammi rimasti per ogni dado e faccia mostrata */
@@ -1365,12 +1365,12 @@ static const char *nome_sfondo(int n) {
 static void disegna_opzioni(void) {
 	const char *const NOMI[N_OPZ] = {
 		TR("Musica", "Music"), TR("Effetti", "Effects"), TR("Lingua", "Language"),
-		TR("Colore dadi", "Dice color"), TR("Stile dadi", "Dice style"), TR("Sfondo", "Background")};
+		TR("Colore dadi", "Dice color"), TR("Stile dadi", "Dice style"), TR("Sfondo", "Background"), TR("Brano", "Track")};
 	char val[32];
 	ui_pannello(20, 12, 200, 128);
 	ui_testo_c(120, 17, TR("OPZIONI", "OPTIONS"), K_GIALLO, 2);
 	for (int k = 0; k < N_OPZ; k++) {
-		int ry = 37 + k * 13;
+		int ry = 34 + k * 12;
 		int sel = (opz_voce == k);
 		if (sel) ui_riga_sel(26, ry - 2, 188);
 		ui_testo(32, ry, NOMI[k], sel ? K_GIALLO : K_TESTO, 1);
@@ -1383,7 +1383,8 @@ static void disegna_opzioni(void) {
 			if (k == 2) v = lingua ? "English" : "Italiano";
 			else if (k == 3) v = nome_tema_dadi(dadi_tema);
 			else if (k == 4) v = dadi_vetro ? TR("Vetro", "Glass") : TR("Pieno", "Solid");
-			else v = nome_sfondo(sfondo);
+			else if (k == 5) v = nome_sfondo(sfondo);
+			else v = au_brano ? "Lofi" : TR("Originale", "Original");
 			sprintf(val, "< %s >", v);
 			ui_testo_d(212, ry, val, sel ? K_GIALLO : K_TESTO, 1);
 		}
@@ -1410,9 +1411,12 @@ static void opzione_cambia(int k, int delta, int giro) {
 	} else if (k == 4) {
 		dadi_vetro = !dadi_vetro;
 		dadi_effetto();
-	} else {
+	} else if (k == 5) {
 		sfondo = (sfondo + N_SFONDI + delta) % N_SFONDI;
 		carica_tavolo(sfondo);
+	} else {
+		au_set_brano(!au_brano);
+		return;
 	}
 	CAMPIONE(CAMP_SPOSTA);
 }

@@ -23,7 +23,7 @@ int main(void){
  int troppo=0; for(int p=0;p<N_PAG_GUIDA;p++) for(int k=0;GUIDA[p].r[k];k++){ int w=ui_larghezza(GUIDA[p].r[k],1); if(w>212){troppo++; printf("RIGA LARGA %d (L%d p%d r%d): %s\n",w,L,p,k,GUIDA[p].r[k]);} }
  printf("lingua %d: righe guida troppo larghe: %d\n",L,troppo);
  iniziata=0; codex=0; titolo_voce=4; schermata_precedente=-1; disegna(); sprintf(n,"%stitolo",sf); dump(n);
- opzioni=1; opz_voce=3; dadi_tema=L?4:2; dadi_vetro=L; dadi_effetto(); sfondo=L?2:1; carica_tavolo(sfondo); carica_dadi(dadi_tema); au_vol_mus=2; au_vol_eff=3; schermata_precedente=-1; disegna(); sprintf(n,"%sopzioni",sf); dump(n); opzioni=0;
+ opzioni=1; opz_voce=3; dadi_tema=L?4:2; dadi_vetro=L; dadi_effetto(); sfondo=L?2:1; carica_tavolo(sfondo); carica_dadi(dadi_tema); au_vol_mus=2; au_vol_eff=3; schermata_precedente=-1; disegna(); sprintf(n,"%sopzioni",sf); dump(n); opzioni=0; opzioni=1; opz_voce=6; au_brano=1; disegna(); sprintf(n,"%sopzioni_brano",sf); dump(n); au_brano=0; opzioni=0;
  dadi_tema=0; dadi_vetro=0; dadi_effetto(); sfondo=0; carica_tavolo(0); carica_dadi(0);
  for(int p=0;p<N_PAG_GUIDA;p++){ guida=1; guida_pag=p; schermata_precedente=-1; disegna(); sprintf(n,"%sguida%d",sf,p); dump(n);} guida=0;
  nuova_partita(); for(int i=0;i<4;i++) entra_carta(); vista=0; tira(); for(int i=0;i<MAX_DADI;i++) anim_dado[i]=0; schermata_precedente=-1; disegna(); sprintf(n,"%sdadi",sf); dump(n);

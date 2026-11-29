@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <sys/mman.h>
 #include "audio.h"
-const unsigned char musica_bin[4]={0}; const unsigned char musica_basso_bin[4]={0};
+const unsigned char musica_bin[4]={0}; const unsigned char musica_basso_bin[4]={0}; const unsigned char lofi_bin[4]={0}; const unsigned char lofi_basso_bin[4]={0};
 #define R32(a) (*(volatile unsigned int*)(a))
 int main(void){
  if(mmap((void*)0x04000000,0x1000,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0)==MAP_FAILED)return 1;
@@ -31,4 +31,11 @@ int main(void){
  }
  au_set_musica(3); au_mus_pos=1001; au_set_musica(2); printf("cambio 3->2: pos %d src off %u (base basso=%d)\n",au_mus_pos,(unsigned)(R32(0x040000C8)-(unsigned)(unsigned long)musica_basso_bin),R32(0x040000C8)>=(unsigned)(unsigned long)musica_basso_bin&&R32(0x040000C8)<(unsigned)(unsigned long)musica_basso_bin+4);
  au_set_musica(0); au_set_musica(3); printf("0->3 dma2 %08X\n",R32(0x040000D0));
+ /* selettore brano: lofi parte da 0, usa la sua lunghezza e le sue copie, e torna indietro */
+ au_set_musica(3); au_set_brano(1);
+ printf("brano lofi: pos %d len %d src lofi=%d dma2 %08X\n",au_mus_pos,au_mus_len(),R32(0x040000C8)==(unsigned)(unsigned long)lofi_bin,R32(0x040000D0));
+ au_set_musica(2); printf("lofi vol2: src basso=%d\n",R32(0x040000C8)>=(unsigned)(unsigned long)lofi_basso_bin&&R32(0x040000C8)<(unsigned)(unsigned long)lofi_basso_bin+4096);
+ au_set_musica(3); au_mus_pos=LOFI_LEN-10; { unsigned short t=AU_TICK(); (void)t; } RG16(0x04000104)=(unsigned short)(RG16(0x04000104)+300); au_musica_aggiorna();
+ printf("fine lofi: pos %d (<300 atteso) src lofi=%d\n",au_mus_pos,R32(0x040000C8)>=(unsigned)(unsigned long)lofi_bin&&R32(0x040000C8)<(unsigned)(unsigned long)lofi_bin+4096);
+ au_set_brano(0); printf("ritorno originale: pos %d len %d src orig=%d\n",au_mus_pos,au_mus_len(),R32(0x040000C8)==(unsigned)(unsigned long)musica_bin);
  return 0;}

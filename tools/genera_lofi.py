@@ -301,7 +301,7 @@ for p in rng.integers(0, N, size=int(N / RATE * 14)):
 mix = mix + fruscio + scoppi
 
 # stessa sonorita' del brano attuale (RMS circa -13 dBFS) con picchi sotto il fondo scala
-rms_voluto = 0.22
+rms_voluto = 0.181
 mix *= rms_voluto / np.sqrt((mix ** 2).mean())
 mix = np.tanh(mix * 1.15) / 1.15
 mix *= 0.95 / np.abs(mix).max()
