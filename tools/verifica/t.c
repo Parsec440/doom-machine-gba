@@ -138,6 +138,23 @@ int main(void) {
 		nuova_partita(); CHECK(difficile == modo);
 	}
 	difficile = 0;
+	/* mazzo: 10 carte, 9 distinte dal pool (mai il Core) e il Doom Core ultimo; ripetuto su molti mescolamenti */
+	CHECK(N_MAZZO == 10);
+	for (int prova = 0; prova < 200; prova++) {
+		prepara_mazzo();
+		int visto[N_POOL] = {0};
+		for (int k = 0; k < N_MAZZO - 1; k++) {
+			CHECK(mazzo[k] >= 0 && mazzo[k] < N_POOL);
+			if (mazzo[k] >= 0 && mazzo[k] < N_POOL) { CHECK(!visto[mazzo[k]]); visto[mazzo[k]] = 1; }
+		}
+		CHECK(mazzo[N_MAZZO - 1] == -1);
+	}
+	/* Potere e Sentenza non superano mai 10 */
+	potere = 9; sentenza = 9;
+	carica_potere(1); carica_sentenza(1); CHECK(potere == 10 && sentenza == 10);
+	carica_potere(1); carica_sentenza(1); CHECK(potere == 10 && sentenza == 10);
+	carica_potere(5); carica_sentenza(5); CHECK(potere == 10 && sentenza == 10);
+	potere = sentenza = 0;
 	/* larghezze UI */
 	char b[64]; sprintf(b, "premi A (dadi bloccati: %d)", 1); printf("w premi=%d\n", ui_larghezza(b, 1));
 	sprintf(b, "DADI %d (-%d)", 10, 1); printf("w hud=%d\n", ui_larghezza(b, 1));

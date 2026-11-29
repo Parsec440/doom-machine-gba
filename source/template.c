@@ -29,7 +29,7 @@ static int lingua = 0;
 #define MAX_CAS 3
 #define MAX_AZ 6
 #define PV_GIOCATORE 20
-#define MAX_RISORSA 12
+#define MAX_RISORSA 10 /* tetto di Potere e Sentenza */
 
 #define DADO_Y 107
 /* griglia delle carte in campo: 5 colonne, due righe (sopra/sotto) cosi'
@@ -142,8 +142,10 @@ static const Carta POOL[] = {
 #define N_POOL 15
 static const Carta NUCLEO = {"Doom Core", 4, 3, {{'=', 6}, {'=', 6}, {'=', 6}}, 4,
                               {{AZ_NULLA}, {AZ_DANNO_SP}, {AZ_CARICA_SP}, {AZ_CARICA_SP}}};
-#define N_MAZZO (N_POOL + 1)
-_Static_assert(N_ARTI == N_MAZZO, "N_ARTI (grafica.h) deve essere N_POOL + 1");
+#define N_CODEX (N_POOL + 1) /* tutte le carte del gioco: pool + Doom Core */
+#define N_MAZZO 10           /* carte di una partita: 9 a caso dal pool + Doom Core in fondo */
+_Static_assert(N_ARTI == N_CODEX, "N_ARTI (grafica.h) deve essere N_POOL + 1");
+_Static_assert(N_MAZZO - 1 <= N_POOL, "il mazzo non puo' avere piu' carte del pool");
 
 static const Carta *prendi(int idx) {
 	return idx < 0 ? &NUCLEO : &POOL[idx];
@@ -190,7 +192,7 @@ static const char *azione_desc(Azione a) {
 	return "";
 }
 
-static int mazzo[N_MAZZO];
+static int mazzo[N_POOL > N_MAZZO ? N_POOL : N_MAZZO]; /* il pool intero si mescola qui, poi conta solo l'inizio */
 static int prossima = 0;
 static int campo[MAX_CAMPO];
 static int pv_campo[MAX_CAMPO];
@@ -207,7 +209,8 @@ static void prepara_mazzo(void) {
 		mazzo[i] = mazzo[j];
 		mazzo[j] = t;
 	}
-	mazzo[N_POOL] = -1;
+	/* si pescano le prime N_MAZZO - 1 del pool mescolato; il Doom Core e' sempre l'ultima */
+	mazzo[N_MAZZO - 1] = -1;
 	prossima = 0;
 	n_campo = 0;
 }
@@ -294,6 +297,17 @@ static int cursore = 0;
 static int pv_giocatore = PV_GIOCATORE;
 static int potere = 0;
 static int sentenza = 0;
+
+/* Potere e Sentenza non superano mai MAX_RISORSA (10) */
+static void carica_potere(int n) {
+	potere += n;
+	if (potere > MAX_RISORSA) potere = MAX_RISORSA;
+}
+
+static void carica_sentenza(int n) {
+	sentenza += n;
+	if (sentenza > MAX_RISORSA) sentenza = MAX_RISORSA;
+}
 static int ultimo_danno = 0;
 static int ultima_difesa = 0;
 
@@ -430,7 +444,7 @@ static void sconfitta(int i) {
 		sentenza -= c->om_val;
 		if (sentenza < 0) sentenza = 0;
 	} else if (c->on_morte == OM_CARICA_POT) {
-		potere += c->om_val;
+		carica_potere(c->om_val);
 	} else if (c->on_morte == OM_RIDUCI_POT) {
 		potere -= c->om_val;
 		if (potere < 0) potere = 0;
@@ -592,13 +606,13 @@ static void esegui_azione(int i, int pos, int *danno) {
 	switch (c->az[pos].tipo) {
 	case AZ_NULLA: break;
 	case AZ_DANNO_SP: *danno += potere + sentenza; break;
-	case AZ_CARICA_SP: potere++; sentenza++; break;
+	case AZ_CARICA_SP: carica_potere(1); carica_sentenza(1); break;
 	case AZ_DANNO_SX: if (i > 0) *danno += pv_campo[i - 1]; break;
 	case AZ_DANNO_FISSO: *danno += c->az[pos].val; break;
 	case AZ_LIMITA_DIFESA: prossimo_limite_1 = 1; break;
 	case AZ_DANNO_POT: *danno += potere; break;
-	case AZ_CARICA_POT: potere++; break;
-	case AZ_CARICA_SENTENZA: sentenza++; break;
+	case AZ_CARICA_POT: carica_potere(1); break;
+	case AZ_CARICA_SENTENZA: carica_sentenza(1); break;
 	case AZ_DANNO_SENTENZA: *danno += sentenza; break;
 	case AZ_RIPARA_ADIACENTI: {
 		int v = c->az[pos].val;
@@ -1206,7 +1220,7 @@ static void disegna_codex(void) {
 
 	ui_pannello(178, 10, 58, 100);
 	fondo_carta(191, 44, K_BORDO);
-	sprintf(b, "%d/%d", codex_cursore + 1, N_MAZZO);
+	sprintf(b, "%d/%d", codex_cursore + 1, N_CODEX);
 	ui_testo_c(207, 15, b, K_GRIGIO, 1);
 
 	ui_aiuto(TR("Sx/Dx|carta;B|indietro", "Left/Right|card;B|back"));
@@ -1755,12 +1769,12 @@ int main(void) {
 		if (!iniziata) {
 			if (codex) {
 				if (premuti & (KEY_LEFT | KEY_UP)) {
-					codex_cursore = (codex_cursore + N_MAZZO - 1) % N_MAZZO;
+					codex_cursore = (codex_cursore + N_CODEX - 1) % N_CODEX;
 					CAMPIONE(CAMP_SPOSTA);
 					cambiato = 1;
 				}
 				if (premuti & (KEY_RIGHT | KEY_DOWN)) {
-					codex_cursore = (codex_cursore + 1) % N_MAZZO;
+					codex_cursore = (codex_cursore + 1) % N_CODEX;
 					CAMPIONE(CAMP_SPOSTA);
 					cambiato = 1;
 				}
