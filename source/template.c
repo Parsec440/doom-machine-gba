@@ -943,6 +943,20 @@ static void disegna_barre_laterali(void) {
 	lato_barra(229, "S", sentenza, K_TURCHESE);
 }
 
+/* icona scudo 7x8: o = bordo, f = riempimento, h = riflesso */
+static void ui_scudo(int x, int y) {
+	static const char *const S[8] = {
+		"ooooooo", "ohhfffo", "ohffffo", "offfffo", "offfffo", ".offfo.", "..ofo..", "...o...",
+	};
+	for (int r = 0; r < 8; r++) {
+		for (int c = 0; c < 7; c++) {
+			char ch = S[r][c];
+			if (ch == '.') continue;
+			ui_px(x + c, y + r, ch == 'o' ? K_TESTO : ch == 'h' ? K_TURCHESE : K_BLU);
+		}
+	}
+}
+
 static void ui_hud(void) {
 	char b[32];
 	ui_pannello(2, 2, 236, 23);
@@ -957,8 +971,9 @@ static void ui_hud(void) {
 	else sprintf(b, TR("DADI %d", "DICE %d"), n_dadi);
 	ui_testo_d(232, 5, b, K_TESTO, 1);
 
+	ui_scudo(8, 14);
 	sprintf(b, TR("DIFESA %d", "DEFENSE %d"), difesa_somma());
-	ui_testo(8, 15, b, K_BLU, 1);
+	ui_testo(18, 15, b, K_BLU, 1);
 	sprintf(b, TR("MAZZO %d", "DECK %d"), N_MAZZO - prossima);
 	ui_testo_c(120, 15, b, K_GRIGIO, 1);
 	ui_testo_d(232, 15, TR("START pausa", "START pause"), K_GRIGIO, 1);
