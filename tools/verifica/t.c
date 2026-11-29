@@ -155,6 +155,26 @@ int main(void) {
 	carica_potere(1); carica_sentenza(1); CHECK(potere == 10 && sentenza == 10);
 	carica_potere(5); carica_sentenza(5); CHECK(potere == 10 && sentenza == 10);
 	potere = sentenza = 0;
+	/* icone delle azioni: ogni azione ha il suo macro tipo, solo AZ_NULLA e' vuota */
+	for (int t = AZ_NULLA; t <= AZ_AVANZA_ADIACENTI; t++)
+		CHECK((icona_azione((TipoAzione)t) == IC_NESSUNA) == (t == AZ_NULLA));
+	CHECK(icona_azione(AZ_DANNO_FISSO) == IC_DANNO && icona_azione(AZ_DANNO_SX) == IC_DANNO && icona_azione(AZ_DANNO_CARTE) == IC_DANNO);
+	CHECK(icona_azione(AZ_RIPARA_SE) == IC_RIPARA && icona_azione(AZ_RIPARA_ADIACENTI) == IC_RIPARA);
+	CHECK(icona_azione(AZ_BLOCCA_DADO) == IC_BLOCCO && icona_azione(AZ_RIMUOVI_DADO) == IC_BLOCCO && icona_azione(AZ_LIMITA_DIFESA) == IC_BLOCCO);
+	CHECK(icona_azione(AZ_CARICA_POT) == IC_CARICA && icona_azione(AZ_CARICA_SENTENZA) == IC_CARICA && icona_azione(AZ_CARICA_SP) == IC_CARICA);
+	/* diagramma del ciclo e descrizioni: stanno negli spazi previsti, in entrambe le lingue */
+	for (int L = 0; L < 2; L++) {
+		lingua = L;
+		for (int k = -1; k < N_POOL; k++) {
+			const Carta *cc = prendi(k);
+			CHECK(ui_ciclo(10, 135, cc, 0) <= 136);
+			for (int s = 0; s < cc->n_az; s++) {
+				/* vista dettagliata: testo da x = 35 fino a 180 */
+				CHECK(ui_larghezza(azione_desc(cc->az[s]), 1) <= 145);
+			}
+		}
+	}
+	lingua = 0;
 	/* larghezze UI */
 	char b[64]; sprintf(b, "premi A (dadi bloccati: %d)", 1); printf("w premi=%d\n", ui_larghezza(b, 1));
 	sprintf(b, "DADI %d (-%d)", 10, 1); printf("w hud=%d\n", ui_larghezza(b, 1));

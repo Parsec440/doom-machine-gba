@@ -32,6 +32,12 @@ int main(void){
  potere=3; sentenza=7; schermata_precedente=-1; disegna(); sprintf(n,"%srisorse",sf); dump(n); potere=10; sentenza=10; schermata_precedente=-1; disegna(); sprintf(n,"%srisorse10",sf); dump(n); potere=0; sentenza=0;
  carta_menu=1; schermata_precedente=-1; disegna(); sprintf(n,"%scartamenu",sf); dump(n); carta_menu=0;
  vedi_ciclo=1; schermata_precedente=-1; disegna(); sprintf(n,"%sciclo",sf); dump(n); vedi_ciclo=0;
+ { int sn=n_campo,sc=cursore,scp[MAX_CAMPO],spv[MAX_CAMPO],se[MAX_CAMPO]; for(int i=0;i<MAX_CAMPO;i++){scp[i]=campo[i];spv[i]=pv_campo[i];se[i]=eta_campo[i];}
+   int mano[5]={14,12,4,5,3}; n_campo=5; for(int i=0;i<5;i++){campo[i]=mano[i];pv_campo[i]=prendi(mano[i])->pv;eta_campo[i]=i%3;}
+   vista=1; for(int cu=0;cu<5;cu++){ cursore=cu; schermata_precedente=-1; disegna(); sprintf(n,"%sciclo_hover%d",sf,cu); dump(n); }
+   cursore=0; carta_menu=1; schermata_precedente=-1; disegna(); sprintf(n,"%sciclo_menu",sf); dump(n); carta_menu=0;
+   for(int cu=0;cu<5;cu+=2){ cursore=cu; vedi_ciclo=1; schermata_precedente=-1; disegna(); sprintf(n,"%sciclo_esploso%d",sf,cu); dump(n); vedi_ciclo=0; }
+   n_campo=sn; cursore=sc; for(int i=0;i<MAX_CAMPO;i++){campo[i]=scp[i];pv_campo[i]=spv[i];eta_campo[i]=se[i];} vista=0; }
  vista=0; pausa=1; voce_pausa=0; schermata_precedente=-1; disegna(); sprintf(n,"%spausa",sf); dump(n); pausa=0;
  conferma=1; schermata_precedente=-1; disegna(); sprintf(n,"%sconferma",sf); dump(n); conferma=0;
  vinto=1; schermata_precedente=-1; disegna(); sprintf(n,"%sfine",sf); dump(n); vinto=0;

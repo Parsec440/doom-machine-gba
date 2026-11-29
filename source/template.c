@@ -179,17 +179,17 @@ static const char *azione_desc(Azione a) {
 	case AZ_CARICA_SP: return TR("Carica Pot+1 Sen+1", "Charge Pow+1 Sen+1");
 	case AZ_DANNO_SX: return TR("Danno = PV carta a sx", "Damage = HP of left card");
 	case AZ_DANNO_FISSO: sprintf(buf, TR("Danno %d", "Damage %d"), a.val); return buf;
-	case AZ_LIMITA_DIFESA: return TR("Limita difesa a 1 (prox turno)", "Limit defense to 1 (next turn)");
+	case AZ_LIMITA_DIFESA: return TR("Difesa max 1 (prox turno)", "Max defense 1 (next turn)");
 	case AZ_DANNO_POT: return TR("Danno = Potere", "Damage = Power");
 	case AZ_CARICA_POT: return TR("Carica Potere +1", "Charge Power +1");
 	case AZ_CARICA_SENTENZA: return TR("Carica Sentenza +1", "Charge Sentence +1");
 	case AZ_DANNO_SENTENZA: return TR("Danno = Sentenza", "Damage = Sentence");
 	case AZ_RIPARA_ADIACENTI: sprintf(buf, TR("Ripara %d PV adiacenti", "Heal %d HP to neighbors"), a.val); return buf;
-	case AZ_DANNO_SOGLIA_SENTENZA: return TR("Danno 3 (5 se Sentenza > 5)", "Damage 3 (5 if Sentence > 5)");
+	case AZ_DANNO_SOGLIA_SENTENZA: return TR("Danno 3 (5 se Sen > 5)", "Damage 3 (5 if Sen > 5)");
 	case AZ_RIPARA_SE: sprintf(buf, TR("Auto-ripara %d PV", "Self-heal %d HP"), a.val); return buf;
 	case AZ_DANNO_CARTE: return TR("Danno = carte in campo", "Damage = cards in play");
 	case AZ_BLOCCA_DADO: return TR("Blocca 1 dado (prox turno)", "Lock 1 die (next turn)");
-	case AZ_RIMUOVI_DADO: return TR("Rimuove dado (perm. Sen>6)", "Removes die (perm. if Sen>6)");
+	case AZ_RIMUOVI_DADO: return TR("Rimuove dado (perm. Sen>6)", "Removes die (perm. Sen>6)");
 	case AZ_AVANZA_ADIACENTI: return TR("Carte accanto: 2 step", "Adjacent cards: 2 steps");
 	}
 	return "";
@@ -845,6 +845,92 @@ static void ui_casella(int x, int y, Casella c, int piena) {
 	}
 }
 
+/* ---------- ICONE DELLE AZIONI ----------
+   Le azioni sono raggruppate in macro tipi, ognuno con la sua icona 7x7:
+   fulmine = danno, chiave inglese = riparazione, lucchetto = blocco dadi,
+   freccia in su = carica. Riquadro vuoto = la carta non fa nulla in quel passo.
+   AZ_AVANZA_ADIACENTI non rientra in nessuno dei quattro e ha un'icona a parte
+   (doppio chevron). Gli effetti alla morte non hanno icone. */
+enum { IC_NESSUNA, IC_DANNO, IC_RIPARA, IC_BLOCCO, IC_CARICA, IC_AVANZA, N_IC };
+
+static int icona_azione(TipoAzione t) {
+	switch (t) { /* niente default: il compilatore avvisa se si aggiunge un'azione senza classificarla */
+	case AZ_NULLA: return IC_NESSUNA;
+	case AZ_DANNO_SP:
+	case AZ_DANNO_SX:
+	case AZ_DANNO_FISSO:
+	case AZ_DANNO_POT:
+	case AZ_DANNO_SENTENZA:
+	case AZ_DANNO_SOGLIA_SENTENZA:
+	case AZ_DANNO_CARTE: return IC_DANNO;
+	case AZ_RIPARA_ADIACENTI:
+	case AZ_RIPARA_SE: return IC_RIPARA;
+	case AZ_LIMITA_DIFESA:
+	case AZ_BLOCCA_DADO:
+	case AZ_RIMUOVI_DADO: return IC_BLOCCO;
+	case AZ_CARICA_SP:
+	case AZ_CARICA_POT:
+	case AZ_CARICA_SENTENZA: return IC_CARICA;
+	case AZ_AVANZA_ADIACENTI: return IC_AVANZA;
+	}
+	return IC_NESSUNA;
+}
+
+static const char *const IC_DISEGNO[N_IC][7] = {
+	{0},
+	{"...###.", "..###..", ".###...", ".######", "...###.", "..##...", ".#....."}, /* fulmine */
+	{"..#.##.", "..#####", "...###.", "..###..", ".###...", "###....", "##....."}, /* chiave inglese */
+	{"..###..", ".#...#.", ".#...#.", "#######", "###.###", "###.###", "#######"}, /* lucchetto */
+	{"...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###.."}, /* freccia in su */
+	{"##..##.", ".##..##", "..##..#", "...##..", "..##..#", ".##..##", "##..##."}, /* avanza */
+};
+static const unsigned char IC_COL[N_IC] = {0, K_GIALLO, K_VERDE, K_VIOLA, K_TURCHESE, K_TESTO};
+
+static void ui_icona(int x, int y, int ic) {
+	if (ic <= IC_NESSUNA || ic >= N_IC) return;
+	for (int r = 0; r < 7; r++)
+		for (int c = 0; c < 7; c++)
+			if (IC_DISEGNO[ic][r][c] == '#') ui_px(x + c, y + r, IC_COL[ic]);
+}
+
+/* un passo del ciclo: riquadro 9x9 con l'icona (vuoto se non fa nulla);
+   il passo che la carta eseguira' a fine turno e' evidenziato */
+#define PASSO_W 9
+#define PASSO_GAP 5 /* spazio per la freccia tra due passi */
+static void ui_passo(int x, int y, int ic, int attivo) {
+	ui_rett(x, y, PASSO_W, PASSO_W, attivo ? K_SEL : K_BARRA);
+	ui_cornice(x, y, PASSO_W, PASSO_W, attivo ? K_ORO : K_BORDO);
+	ui_icona(x + 1, y + 1, ic);
+}
+
+/* simbolo di ritorno al primo passo: freccia circolare 6x6 */
+static void ui_ritorno(int x, int y) {
+	static const char *const R[6] = {".###.#", "#...##", "#...#.", "#.....", "#...#.", ".###.."};
+	for (int r = 0; r < 6; r++)
+		for (int c = 0; c < 6; c++)
+			if (R[r][c] == '#') ui_px(x + c, y + r, K_GRIGIO);
+}
+
+/* il diagramma parte da x = 10 e deve restare a sinistra del menu della carta (x = 138) */
+_Static_assert(10 + MAX_AZ * PASSO_W + (MAX_AZ - 1) * PASSO_GAP + 9 <= 136, "il diagramma del ciclo e' troppo largo");
+
+/* diagramma di flusso del ciclo: i passi in fila, collegati da frecce, e il
+   simbolo di ritorno in fondo; ritorna la x dopo l'ultimo elemento */
+static int ui_ciclo(int x, int y, const Carta *c, int pos) {
+	for (int i = 0; i < c->n_az; i++) {
+		ui_passo(x, y, icona_azione(c->az[i].tipo), i == pos);
+		x += PASSO_W;
+		if (i < c->n_az - 1) {
+			ui_rett(x, y + 4, 4, 1, K_GRIGIO);
+			ui_px(x + 2, y + 3, K_GRIGIO);
+			ui_px(x + 2, y + 5, K_GRIGIO);
+			x += PASSO_GAP;
+		}
+	}
+	ui_ritorno(x + 3, y + 1);
+	return x + 9;
+}
+
 /* stampa un testo andando a capo (una volta sola) se non entra in maxw,
    cosi' resta sempre dentro al riquadro; con centrato!=0 ogni riga viene
    centrata su x, altrimenti x e' il margine sinistro. Ritorna la y della
@@ -1136,7 +1222,8 @@ static void disegna_vedi_ciclo(void) {
 		if (attivo) ui_rett(x + 6, ry - 1, w - 12, 10, K_SEL);
 		char s[2] = {LETTERE[i], 0};
 		ui_testo(x + 10, ry, s, attivo ? K_GIALLO : K_TESTO, 1);
-		ui_testo(x + 22, ry, azione_desc(c->az[i]), attivo ? K_GIALLO : K_GRIGIO, 1);
+		ui_icona(x + 20, ry, icona_azione(c->az[i].tipo));
+		ui_testo(x + 31, ry, azione_desc(c->az[i]), attivo ? K_GIALLO : K_GRIGIO, 1);
 	}
 }
 
@@ -1168,14 +1255,16 @@ static void disegna_carte(void) {
 		for (int k = 0; k < c->n_cas; k++) {
 			ui_casella(42 + CASELLA_P * k, 123, c->cas[k], 0);
 		}
-		/* PV, step e azione di turno stanno sotto al menu quando e' aperto */
+		/* diagramma del ciclo sotto la condizione (a sinistra, resta visibile
+		   anche con il menu aperto); la descrizione di ogni passo si vede
+		   scegliendo "Vedi ciclo" */
+		ui_ciclo(10, 135, c, pos);
+		/* PV e step stanno sotto al menu quando e' aperto */
 		if (!carta_menu) {
 			sprintf(b, TR("PV %d/%d", "HP %d/%d"), pv_campo[cursore], c->pv);
 			ui_testo_d(230, 113, b, K_TESTO, 1);
 			sprintf(b, "Step %d/%d", pos + 1, len);
 			ui_testo_d(230, 125, b, K_GRIGIO, 1);
-			sprintf(b, "%c: %s", LETTERE[pos], azione_desc(c->az[pos]));
-			ui_testo(10, 136, b, K_GIALLO, 1);
 		}
 	}
 
