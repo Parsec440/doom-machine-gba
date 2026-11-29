@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Doom Machine">
+<meta name="theme-color" content="#070d1a">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFeklEQVR4Xu3dMYgUVxzH8beJEC8QOMuzO7tDm+QsxC1tJOkUOzvFym6vk1gIdredaeSwshOvDIIkpFmxEGyU7dxOsfLAwksRDaSY/c9f3+P9JjNvZ9fvp1vvdmd3PH7vx3tvZwbf/XA8AF/yDacFMfxxgD8O6EgOkBzQkRwgOaAjOUByQEdygOSAjuQAyQEdyQGSAzqSAyQHdCQHSA7oSA6QHNCRHCA5oCM5QHJAR3Ig6kin52bt2i37+hsXtqqHb/an9kcH46vVwxX+hubf719XH3NrMrFnYLQ5PznjWe3kzHbG1W9+evG00/8yi+QAnQM6kgML6hxwlqtOkRygc0BHcoDkgK7bSTA4P/31uPqXKxsb9qdu4qsPGFbAsAIdyYGoJescduHqczdezpe1Sto/mNnDvTp/qXp44tED+yPbMxIlw61KLgrJAToHdCQHSA7o2i+ktjOuxd+Q3RX2n73qd+2usBBqK5n5lXPz2FH9bITZu8MGz7INNIRaCbX7u0JoWEJL7v6yGFbAsAIdyYGoQcm9SW5GKMYN4TtPn2X+BzbrGQmJCjK+er164ubuyL5IYh+5lZjp+nD3ZuZH7hTJAToHdCQHSA7o2p8ES7AVzE2CTYfD6omJma7WK2eaPdz1i/MvbIYQJn/MS+j+bNO+TrPl1h5+IZRhBQwr0JEciCraOezcznRc27XVn57RgNsJZuXPdK2PspYeSyI5QOeAjuQAyQFd0UJqlVwN7trsl4u1Q2ydzTni4NSZ2K/15OQwrIBhBTqSAyQHdEW3CVqJzX+Fl14zuS2DdpugXaFNG56bX27WbS7Mn0sthmEFDCvQkRyIKjoJlr66xnIZ7d2p3vB+7fIc4c/Dd9WPDg4P7OdyPaPnSA7QOaAjOUByQFe0kH4lXAldXgwrYFiBjuRAVNHOkbnByS1xLXAdrtklwlYGyQE6B3QkB0gO6IoW0v6vyn7lDdRhWAHDCnQkB5ZqEsxJ9IBm82OtFwu79WuVkBygc0BHcoDkgG5hk2DuImsX1mvXec3UerVsZmW2fjkMK2BYgY7kQFTRzpHYCWYrSLP+UZid+JrtzC+s4CS+/9jsnuTu0hW7Z05398FJDtA5oCM5QHJAV7SQWq6O2Rs3JW5CsMCu6t6VvTDt5PXD2Jm3FwELoYXrc7gGOvj2Y3XoT/+0PA60/HJYJfxxgM4B3cI6h5OYEcqsI12ws1vuYqNDc/X7y89rB7//4/yhmwSzd2Jfu3Yr8z3bXfvulla3Tx6vXiTz26b5GFbAsAIdyQGSA7r2C+mTtw+qt+Gamq1j9u7cIdRunJnoqu4m5/1kP7UtpyGEy4/mJ8eejRBq/dSdnETTbL2EWgwrYFiBjuRAVPudY/v7YXU0N2Oz+7//IxLLdf2UmB/bfl+7Yfua+QCdNol8JAfoHNCRHCA5oGu/kGZynctO+6yP9jJfJHMttzG7pur2dNlF2nO/Tu0hMmfqtiYT+6zpMFrk7dJrSQwrYFiBjuRA1MI6h2Ony9wQm19BrEQdaebo2Z/tE10FqR3aPHD9I7Emt22e5baYu7nEYkgO0DmgIzlAckDXfiFNrCgmttj/du/32JtvNj/WNdtPP9y9WTtcvbpmSpw3e3LcsewpbX0tl2EFDCvQkRyIar9zJNjJHHdFAzuUJsZOty3baTZd1n++0xit9wyL5ACdAzqSAyQHdN0WUre6aK9IkShZCen+1ew1EcOwAv44oCM5ENVt53DoBMuF5ACdAzqSAyQHdCQHSA7oSA6QHNANOt1KhKXGsAKGFehIDpAc0JEcIDmgIzlAckBHcoDkgI7kAMkBHckBkgM6kgMkB3QkB0gO6EgOkBzQkRwgOaAjOUByQEdygOSA7l/r/FOprcMp8QAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAFeklEQVR4Xu3dMYgUVxzH8beJEC8QOMuzO7tDm+QsxC1tJOkUOzvFym6vk1gIdredaeSwshOvDIIkpFmxEGyU7dxOsfLAwksRDaSY/c9f3+P9JjNvZ9fvp1vvdmd3PH7vx3tvZwbf/XA8AF/yDacFMfxxgD8O6EgOkBzQkRwgOaAjOUByQEdygOSAjuQAyQEdyQGSAzqSAyQHdCQHSA7oSA6QHNCRHCA5oCM5QHJAR3Ig6kin52bt2i37+hsXtqqHb/an9kcH46vVwxX+hubf719XH3NrMrFnYLQ5PznjWe3kzHbG1W9+evG00/8yi+QAnQM6kgML6hxwlqtOkRygc0BHcoDkgK7bSTA4P/31uPqXKxsb9qdu4qsPGFbAsAIdyYGoJescduHqczdezpe1Sto/mNnDvTp/qXp44tED+yPbMxIlw61KLgrJAToHdCQHSA7o2i+ktjOuxd+Q3RX2n73qd+2usBBqK5n5lXPz2FH9bITZu8MGz7INNIRaCbX7u0JoWEJL7v6yGFbAsAIdyYGoQcm9SW5GKMYN4TtPn2X+BzbrGQmJCjK+er164ubuyL5IYh+5lZjp+nD3ZuZH7hTJAToHdCQHSA7o2p8ES7AVzE2CTYfD6omJma7WK2eaPdz1i/MvbIYQJn/MS+j+bNO+TrPl1h5+IZRhBQwr0JEciCraOezcznRc27XVn57RgNsJZuXPdK2PspYeSyI5QOeAjuQAyQFd0UJqlVwN7trsl4u1Q2ydzTni4NSZ2K/15OQwrIBhBTqSAyQHdEW3CVqJzX+Fl14zuS2DdpugXaFNG56bX27WbS7Mn0sthmEFDCvQkRyIKjoJlr66xnIZ7d2p3vB+7fIc4c/Dd9WPDg4P7OdyPaPnSA7QOaAjOUByQFe0kH4lXAldXgwrYFiBjuRAVNHOkbnByS1xLXAdrtklwlYGyQE6B3QkB0gO6IoW0v6vyn7lDdRhWAHDCnQkB5ZqEsxJ9IBm82OtFwu79WuVkBygc0BHcoDkgG5hk2DuImsX1mvXec3UerVsZmW2fjkMK2BYgY7kQFTRzpHYCWYrSLP+UZid+JrtzC+s4CS+/9jsnuTu0hW7Z05398FJDtA5oCM5QHJAV7SQWq6O2Rs3JW5CsMCu6t6VvTDt5PXD2Jm3FwELoYXrc7gGOvj2Y3XoT/+0PA60/HJYJfxxgM4B3cI6h5OYEcqsI12ws1vuYqNDc/X7y89rB7//4/yhmwSzd2Jfu3Yr8z3bXfvulla3Tx6vXiTz26b5GFbAsAIdyQGSA7r2C+mTtw+qt+Gamq1j9u7cIdRunJnoqu4m5/1kP7UtpyGEy4/mJ8eejRBq/dSdnETTbL2EWgwrYFiBjuRAVPudY/v7YXU0N2Oz+7//IxLLdf2UmB/bfl+7Yfua+QCdNol8JAfoHNCRHCA5oGu/kGZynctO+6yP9jJfJHMttzG7pur2dNlF2nO/Tu0hMmfqtiYT+6zpMFrk7dJrSQwrYFiBjuRA1MI6h2Ony9wQm19BrEQdaebo2Z/tE10FqR3aPHD9I7Emt22e5baYu7nEYkgO0DmgIzlAckDXfiFNrCgmttj/du/32JtvNj/WNdtPP9y9WTtcvbpmSpw3e3LcsewpbX0tl2EFDCvQkRyIar9zJNjJHHdFAzuUJsZOty3baTZd1n++0xit9wyL5ACdAzqSAyQHdN0WUre6aK9IkShZCen+1ew1EcOwAv44oCM5ENVt53DoBMuF5ACdAzqSAyQHdCQHSA7oSA6QHNANOt1KhKXGsAKGFehIDpAc0JEcIDmgIzlAckBHcoDkgI7kAMkBHckBkgM6kgMkB3QkB0gO6EgOkBzQkRwgOaAjOUByQEdygOSA7l/r/FOprcMp8QAAAABJRU5ErkJggg==">
+<title>Doom Machine</title>
+<style>
+:root {
+  --bg: #070d1a; --bg2: #0d1830; --panel: #12203a; --panel2: #1a2d50; --line: #2a4170;
+  --txt: #d6ecff; --dim: #8aa4c8; --gold: #f2c14e; --green: #2fe39b; --red: #ff5a5f;
+  --violet: #a78bfa; --turq: #3fd0e0; --blue: #4c8dff; --orange: #ff9f43;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+body { background: radial-gradient(120% 80% at 50% 0%, #14264a 0%, var(--bg) 60%); }
+#app { max-width: 520px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 10px calc(env(safe-area-inset-bottom) + 8px); position: relative; overflow: hidden; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.btn { background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  font-weight: 700; letter-spacing: .03em; color: var(--txt); min-height: 46px; }
+.btn:active { transform: translateY(1px); filter: brightness(1.25); }
+.btn.pri { background: linear-gradient(#f6cf69, #e0a62a); color: #1b1300; border-color: #ffe39a; }
+.btn.red { background: #5a1e26; border-color: #a3404a; }
+.btn.dis { opacity: .35; pointer-events: none; }
+.btn.sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+
+/* ---- titolo ---- */
+.titolo { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 10px 14px; }
+.logo { text-align: center; margin-bottom: 14px; }
+.logo h1 { font-size: 40px; line-height: 1; margin: 0; letter-spacing: .08em; color: var(--gold);
+  text-shadow: 0 0 18px #f2c14e66, 3px 3px 0 #5b3b00; }
+.logo p { margin: 8px 0 0; color: var(--dim); font-size: 13px; letter-spacing: .2em; }
+.logo img { width: 96px; height: 96px; image-rendering: pixelated; display: block; margin: 0 auto 10px;
+  filter: drop-shadow(0 0 14px #3fd0e088); animation: fluttua 3s ease-in-out infinite; }
+@keyframes fluttua { 50% { transform: translateY(-6px); } }
+.riga2 { display: flex; gap: 10px; } .riga2 .btn { flex: 1; }
+.nota { color: var(--dim); font-size: 12px; text-align: center; margin-top: 4px; }
+
+/* ---- HUD ---- */
+.hud { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-top: 8px; }
+.hud .r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--dim); }
+.hud .r1 b { color: var(--txt); }
+.pvbar { position: relative; height: 18px; background: #0a1427; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; margin: 6px 0; }
+.pvbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #1fbf7a, #2fe39b); transition: width .4s; }
+.pvbar.low i { background: linear-gradient(90deg, #d33a41, #ff5a5f); }
+.pvbar span { position: absolute; inset: 0; text-align: center; font-size: 12px; font-weight: 800; line-height: 14px; text-shadow: 0 1px 0 #000a; }
+.hud .r3 { display: flex; gap: 10px; align-items: center; font-size: 12px; }
+.res { flex: 1; display: flex; align-items: center; gap: 6px; }
+.res .seg { display: flex; gap: 2px; flex: 1; }
+.res .seg i { flex: 1; height: 10px; background: #0a1427; border: 1px solid var(--line); border-radius: 2px; }
+.res.p .seg i.on { background: var(--orange); border-color: #ffc07a; }
+.res.s .seg i.on { background: var(--violet); border-color: #cdbfff; }
+.res b { width: 14px; text-align: center; }
+.prev { margin-top: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--dim); }
+.prev .num { font-weight: 800; font-size: 14px; }
+.prev .neg { color: var(--red); } .prev .ok { color: var(--green); }
+.sc svg { vertical-align: -2px; }
+
+/* ---- campo ---- */
+.campo { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0; display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 6px; align-content: start; }
+.carta { position: relative; background: linear-gradient(#17294a, #101d38); border: 2px solid var(--line); border-radius: 10px;
+  padding: 4px 3px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.carta img { width: 100%; max-width: 64px; image-rendering: pixelated; aspect-ratio: 1; }
+.carta .nome { font-size: 8px; line-height: 9px; height: 18px; overflow: hidden; text-align: center; color: var(--dim); }
+.carta .pv { font-size: 11px; font-weight: 800; color: var(--red); }
+.carta .pv small { color: var(--dim); font-weight: 400; }
+.carta.bers { border-color: var(--gold); box-shadow: 0 0 0 2px #f2c14e55, 0 0 14px #f2c14e66; }
+.carta.scegli { animation: pulsa 1s ease-in-out infinite; border-color: var(--gold); }
+@keyframes pulsa { 50% { box-shadow: 0 0 14px #f2c14eaa; } }
+.carta.hit { animation: colpo .45s; }
+@keyframes colpo { 0%,100% { transform: none; filter: none; } 15% { transform: translateX(-5px); filter: brightness(3); }
+  35% { transform: translateX(5px); filter: brightness(2); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.ciclo { display: flex; gap: 1px; flex-wrap: wrap; justify-content: center; }
+.passo { width: 11px; height: 11px; border: 1px solid #2c4676; border-radius: 2px; background: #0a1427; display: grid; place-items: center; }
+.passo.cur { border-color: var(--gold); background: #3a2d0a; }
+.passo svg { width: 7px; height: 7px; }
+.cas { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.chip { min-width: 16px; height: 16px; padding: 0 2px; border: 1px solid var(--gold); border-radius: 3px; background: #0a1427;
+  display: inline-flex; align-items: center; justify-content: center; gap: 1px; font-size: 9px; font-weight: 800; color: var(--txt); }
+.chip.full { background: #14513a; border-color: var(--green); }
+.chip.big { min-width: 30px; height: 28px; font-size: 13px; padding: 0 4px; border-width: 2px; border-radius: 6px; gap: 3px; }
+.chip.big .md { transform: scale(1.5); margin: 0 3px; }
+.campo.g3 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.g3 .carta { padding: 6px 5px; gap: 4px; } .g3 .carta img { max-width: 92px; }
+.g3 .nome { font-size: 11px; line-height: 12px; height: 24px; } .g3 .pv { font-size: 15px; }
+.g3 .chip { min-width: 24px; height: 22px; font-size: 11px; padding: 0 3px; } .g3 .md { transform: scale(1.35); margin: 0 3px; }
+.g3 .passo { width: 16px; height: 16px; } .g3 .passo svg { width: 10px; height: 10px; } .g3 .ciclo { gap: 2px; } .g3 .cas { gap: 3px; }
+.vuoto { grid-column: 1 / -1; text-align: center; color: var(--dim); padding: 30px 0; font-size: 13px; }
+
+/* ---- dadi ---- */
+.md { display: inline-grid; grid-template: repeat(3, 3px) / repeat(3, 3px); gap: 0; width: 9px; height: 9px; }
+.md i { background: transparent; border-radius: 50%; } .md i.o { background: currentColor; }
+.die { position: relative; aspect-ratio: 1; border-radius: 12px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 11%; background: linear-gradient(#fff6e0, #e8d2a0); border: 2px solid #8a6a2a; color: #3a2400; box-shadow: 0 3px 0 #6b5020; }
+.die i { border-radius: 50%; margin: 14%; } .die i.o { background: currentColor; box-shadow: inset 0 -2px 0 #0004; }
+.die .tag { position: absolute; right: 3px; bottom: 1px; font-size: 10px; font-weight: 800; }
+.die.d3 { background: linear-gradient(#bfe0ff, #6aa6f5); border-color: #2a62b8; color: #08224a; box-shadow: 0 3px 0 #1f4a8a; }
+.die.d1 { background: linear-gradient(#fff2a8, #f2c14e); border-color: #b8860b; box-shadow: 0 3px 0 #7a5a00; }
+.die.d2 { background: linear-gradient(#444c5e, #2a3040); border-color: #4a5470; color: #7a86a0; box-shadow: none; opacity: .55; }
+.die.rr { background: linear-gradient(#d4ffe9, #6fe0a8); border-color: #1d9a63; box-shadow: 0 3px 0 #146e46; }
+.die.rt { background: linear-gradient(#efe6ff, #b6a0f5); border-color: #6d4fd0; box-shadow: 0 3px 0 #4a34a0; }
+.die.sel { outline: 3px solid var(--gold); outline-offset: 2px; }
+.die.rolling { animation: tira .12s infinite; }
+@keyframes tira { 0% { transform: rotate(-8deg) translateY(-2px); } 50% { transform: rotate(8deg) translateY(2px); } 100% { transform: rotate(-8deg) translateY(-2px); } }
+.die.no { animation: no .35s; }
+@keyframes no { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+.tray { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 10px; }
+.dadi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.tray .vuoto { padding: 16px 0; }
+.banner { background: #2a2208; border: 2px solid var(--gold); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.banner .t { font-size: 12px; } .banner .t b { color: var(--gold); display: block; margin-bottom: 4px; font-size: 13px; }
+.barra { display: flex; gap: 8px; margin-top: 8px; } .barra .btn { flex: 1; }
+
+/* ---- sheet ---- */
+.vel { position: absolute; inset: 0; background: #000a; display: flex; align-items: flex-end; z-index: 20; animation: vel .15s; }
+@keyframes vel { from { opacity: 0; } }
+.sheet { width: 100%; background: var(--panel); border: 2px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0;
+  padding: 14px 14px calc(env(safe-area-inset-bottom) + 14px); max-height: 88dvh; overflow-y: auto; animation: su .18s; }
+@keyframes su { from { transform: translateY(40px); } }
+.sheet h2 { margin: 0 0 10px; font-size: 16px; color: var(--gold); letter-spacing: .06em; }
+.sheet .opz { display: flex; flex-direction: column; gap: 8px; }
+.sheet .opz .btn { text-align: left; display: flex; justify-content: space-between; align-items: center; }
+.sheet .opz .btn small { color: var(--dim); font-weight: 400; }
+.dett { display: flex; gap: 12px; margin-bottom: 10px; }
+.dett img { width: 96px; height: 96px; image-rendering: pixelated; background: #0a1427; border: 2px solid var(--line); border-radius: 10px; }
+.dett .info { flex: 1; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.dett .info .n { font-size: 16px; font-weight: 800; color: var(--gold); }
+.dett .info .cas { justify-content: flex-start; }
+.passi { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 13px; }
+.passi div { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; border: 1px solid transparent; }
+.passi div.cur { border-color: var(--gold); background: #3a2d0a; }
+.passi .passo { width: 18px; height: 18px; } .passi .passo svg { width: 12px; height: 12px; }
+.passi b { width: 14px; color: var(--gold); }
+.morte { color: var(--red); font-size: 13px; margin: 6px 0 10px; }
+.codex { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.codex .carta { cursor: pointer; }
+.pag { font-size: 14px; line-height: 1.5; } .pag p { margin: 0 0 10px; }
+.pag h3 { margin: 0 0 8px; color: var(--turq); font-size: 14px; }
+
+/* ---- fine partita / toast ---- */
+.fine { position: absolute; inset: 0; z-index: 30; background: #000c; display: flex; align-items: center; justify-content: center; padding: 20px; animation: vel .3s; }
+.fine .box { background: var(--panel); border: 3px solid var(--gold); border-radius: 16px; padding: 24px 18px; text-align: center; width: 100%; }
+.fine h1 { margin: 0 0 6px; font-size: 32px; letter-spacing: .1em; }
+.fine.v h1 { color: var(--green); text-shadow: 0 0 16px #2fe39b88; } .fine.p h1 { color: var(--red); text-shadow: 0 0 16px #ff5a5f88; }
+.fine p { color: var(--dim); margin: 0 0 16px; font-size: 13px; }
+.fine .btn { width: 100%; margin-top: 8px; }
+.toast { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 270px); transform: translateX(-50%); background: #0b1630ee; border: 2px solid var(--line);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; z-index: 15; pointer-events: none; max-width: 92%; text-align: center; animation: toast 2.2s forwards; }
+.toast.bad { border-color: var(--red); } .toast.good { border-color: var(--green); } .toast.info { border-color: var(--gold); }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%,80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+.lampo { position: absolute; inset: 0; pointer-events: none; z-index: 12; background: radial-gradient(circle, transparent 30%, #ff2a3a88); animation: lampo .6s forwards; }
+@keyframes lampo { from { opacity: 1; } to { opacity: 0; } }
+.fantasma { position: absolute; z-index: 14; pointer-events: none; animation: morte .75s forwards; image-rendering: pixelated; }
+.fantasma img { width: 100%; height: 100%; image-rendering: pixelated; }
+@keyframes morte { 0% { filter: brightness(4); transform: scale(1); opacity: 1; } 30% { filter: brightness(2) saturate(2); transform: scale(1.12) rotate(-3deg); }
+  100% { filter: brightness(1); transform: scale(.2) rotate(18deg); opacity: 0; } }
+.scheggia { position: absolute; width: 6px; height: 6px; background: var(--gold); border-radius: 1px; z-index: 14; pointer-events: none; animation: scheggia .7s forwards; }
+@keyframes scheggia { to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ===================================================================
+   DOOM MACHINE - versione web (porting da source/template.c, GBA)
+   La logica (carte, dadi, turno nemico) segue il C riga per riga.
+   =================================================================== */
+const ARTE = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABgElEQVR4Xu2VsVICMRCGF8fixie4V6C+SnkDH8FHcCzpLBk6SuURLH0LtKKmg5aK0rkuzq7ZTC4m2c0dSCHfTOYOSDb//rsJABf+O6MBBpjI2uJ4VwMEHIWzCyi2DODH+vXXmhyYTD+dE+3yid/VcdUTLaZ6fBGtt0JUsUtKEGu6HKr5JQKAs3+ePtDw8b/TuMRoBfzKZr546wgIP3PJpHpp6mSw4bDZsLaa7HCevwYgvc+1pDDsdHh/7Vr/sYL53SQaZrW4hWaZ30EqAWWPcGe3+w3giOH9NmpuGppiHUuWQuVAAJWt3W9cUE+QpqQdJAdSmKoeA477ekfP2faQnJyjjwDaHMH6M7YPxK4P6SPgz8FGxCsYs6NR1WMz2x7o6b/z/wQ+gzVJNE3jTgLfBdTdtgyMbUSM5+4N//QMtY0yijmBDrAzfuaeY0fDifA3DN+11jMl1hR3eO4KZs5+CrQC+mRPp0FqAK2Ak6ERIGYhkF0vCRi6OZOMIwm4cHK+Acqou5Vz5pQCAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB6UlEQVR4Xu1WoVLEMBDNMRXMSRSWc+gq6F+g+QI4iWNQDA4J9wVoJH9QUNXnTlchb+qOeSHJbNLdNKGFM7yZTNM0ze6+vN1kpgiabbOzr+W8nNFvY3F49eTW7lZLt/bB2IXH4t+BvTNQRPYQookJ0YnKIDZXhMdAOS/dxGbboB8a0WrW7fgUfaWf3w1jvfkG0niPgVk5L3fGOOtEdfMhh6OUdqRr15QNOOz+6VZL739OA3CiZwRjb+2Jqh/Pog7EIjbGva2K7rFlAoADeOeci4GJ3rMZE2HIhN5Ht+Drs1IX10o/A3TtWo8MGQd+LQ1TjAMxBn4GsGKERgQnbrX4gYGYSgOI2sjaAojQUov+/eZTN9QBk4Kub4rYYIBZDgCgFcaRkha377U2bMWXg2wHpobkAGqA16jhanE5mR+cA14BCgENgOqH88p9Qh9jVgs5CNMwSenaidVS3S2OnK0E42xgBb0HUpCSa5XsOacNCpWQS2Fa1inYQkROPC+NeudAcLJRcIFxJynrAHdqAYjCLSKcBfXmRTywuHWLqa/fNkPCaKWgBisVQZJACZLWliY5YwnqjiKojj174mloaz5uQJTO3PfG/B9exSxEBsZGHsIwkc6AznGlsiMWGRJSdu8MDIpwYiRlxp/iC7uc3uPh/MX8AAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsElEQVR4XtVXsU7DQAy9og6ZmbrSrZ+A8heMiC8ojNkqJsTWMfAFiJGRP6g6Ze7WORNj1S3Ix/nqBJ99yamK+qSoaeKzfc/2O8WYkTFJjN+Q9YN8XSUmYF72P0kuBmVNMD4D2bJMYiC5BKkYPYG+PUBrriHKd5SRgw0eU/Pj+xOuUf1PqfMAvBMIvlnfhuw8clPSJCTWJui8gXl+nl+3dkh2cnr+9aYmYO4erQ2up6zBM4xlzGlzkOW/K1uW/hncV4eqyWYLe7H27p21c2upD2aNCDU4BmolyiThArOQxpBtoGO9s46qQ2W+6xvvFGnG97HQuhR2Zxsvnz/81bXe2eAISOJ1/en/Q42z2aIV3yXFxpIY8N2LwUNYFffBdwTsNIhKGBq7vNjai5ZAQpcRCtQBFkAnzHQqpL7o3QPYB5wicvVHezrzFOphZFkotmaz/xhEhDYVUU3YBdSUqqTdJdP9fdBbCbtqiAJEf0GANCU8z1nggPRLZ4FPQKDL29Cx1LSBiI/oG8dQmwZf55ix7DSe6DsqsKZmAfT1PQi0yQZB1YFzI5Wm8T9MLv7TbHT8AmzgBV35j4HxAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB/klEQVR4Xu2WsU4DMQyGc6hD1SfoK3S+CfEGPAKPgBi7IaaKrSPwCIy8BWK6uVtZO3WsuhX9Vuw6OTuXQsXUTzo111zi33HsJIQL/8dhfP9yCCHQw+0GL92uC+2kFSnqHf3nAAbNeZpu10GRSRR1DhEiYP/2QLYgCO0RjFgrUIEl3BJred+wkKsQQtNOWgzkJwlFjBkjMWQvFusteRNJ+nOi0UTkyPAUgmhfZIhRCx3jaKj4PePFNxGAMLGBz+U1jb2Zfw1GCUJ4nOU98ATQ0vPewC8MsnGdMTn5budYD9hygYjDYr2lX85hI97cx3uG8hzjVO6fjBQMz7guLJY49Gff9EAWuGA5edkjEjK9SfFdtmmT0HpFCBQFMFZBwn8qvta+kFwv4Qlwq6OFFjJAb153BUrL9hu8+axCRDzO76Kdb8seHWJGh5nWPNdTPAc0roDn5Tt9dxsLj6IUHu5LhPBcpyApaOSxTjmvDSh9Md5IY6EqC2KK6WIzhJTyLI2rEMVQrh9VbKratALTWTKfngP9dCHJb0M6/7kYleq/x3g6o679ZtU7TxjzRoSDR99cmBPyXYyzAGBdfMwVyCpf70ZTEsJei+jNCk331HU78rSrLkwfr7nxooCaLKCrGry2PD8WrCPwWnle42Q1yS42zvzindDiL+qqS/GFCyV+AJmWYYABvd4oAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA50lEQVR4XmNkwAT/z347Cxe1LjmORQkDw9EeSxRxXOqQwY9pOSAuI7IYExbTGY25jOHC6BaRC7BZDgLYHEBXgBIcaOA/R9YUwo5ZN5Wgmh8vrmMEPQwMeAjgcwAjNN4oAvh8jzNYMKJCQhO7I4KyIeI4ooGQ5eQ7ICibobokCsVRrT3LMBxCjANYiAhfxh8vrv9HVseBQxPUQmSAL5GTlA1BBiFjBi+J+3CLkNgY6giBQZ0L8IJtLxTh8shsUsHQDQEcaYBkMHRDgFpgNARGQ4DsEBgtiEYLImoBshMhtcCoA0ZDYDQEAOilPOlq7Zp2AAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABPUlEQVR4XuWXMRKCMBBFo2PhEaztPIJyC2tPoJZ21naW4gmsuQVaUdtZewLHTidAMECSzd9A5ZthhkmY2b9/2SUI8e8MCAM+HRlkjTOiAmSvzPlItLs599/nrXOfdGA8mVEa3QKed7nPd0AsN0ECRKgDqgSU1UaSWIQ7YCOJ6ztMp4aIv+lxXjxeBt9f0/zS11AgAXoZqsBC1O5RIAF9wBZwWESVHv2+KpMnmABZ++bLp5PEIpquPEMXkJOwiV57hb6mu+ED5kAPQALSxyWXYMoSzVwBCUDr6wMkwJa9guMC9hKqcWvrBMY4hh3QkRmbskZmQZAAG8iXExdADCIUWIBsRWoYIcACum5FWICp5TjtxxpEreCy7crW44qgT8XrE1LSFuWxnH8qpnoaaTkTtAM9/xeQAoL8/0HF+WO+VRRcL9rpf8MAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABtklEQVR4XuWWIVMDMRCFUwZRWV2HLO6mir9Ri2NQ5WR/BvJAMTgs/6Aa1alrJa66sq7M2/C4EO7Kvptz/UzSay779mWTXAjnzqCbAcNjUT3aqy+zTbh/v7b+uizl+S5UAUVVWfDPpzd7tQ6+sP/U+USGx9Hk5hjMgeq7T4YWPP7vR3JgNCnC1cNtoP3oQwzCrXZ31o/P/LgFIDNOTvsBxKx2cxOBPupAWQq3gLbMUjEoSDriRahaWH34Mx7OLJfFT7zp+DU0jWvD7QDWn4WXtvvtOpv7MFAKUXIAIlK4LOtyYQL32w9bf/xWXHCDzLgN0xZ9uqJkDwQHIgiEwoP1uSMALrgz6kLcYvEgYst+l/ncRZgSD51632P78ZmKLCDu9UiXyydHEpCecG3BlVMQXKqWAd6AOfFI3oRp6Z9VcoD292E9cQugtcw+fhfU9z+etzlzCnkJzIVZtJoBp+Pneu/P5ibM65LbAdrPoGi9QU7hEoCMEBCZptuwDc8Y4lqCpkz7yB64HCB5ITaRFmnjgAxJAD/B+8pedsBDn+J+ke/7U2AsP1R7Q51QvRP+zUjNRP0yOl++APbu5KSexhCxAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACIUlEQVR4Xu1WsW7CMBB1qg4oYyfWsjF7ovxBx879AsrIVjEhNkaaL6g6duwfoE7M3ejKxIiypXqHz7FdO3YoqAtPihI59vn53btLhLjggnaohKDrZMgSI4U2TV0fREoA2ny22VGQ++63+NjeimnvhoPGYrjkrflXKQrw5gA2B9b7tV462+xCClWYh6szWtLlpvA6hYAPBpFK5jfWqUAICmFjnvc8ORCfCyHKYgzCtCaJAMvug8wlK1LJXGbrvSZEqmAtz4ECq8VAyKKOlJQCPgWCMfCM1KhUYHOSFyRw59OrcYxlZTGmWL5UxEDlB2lVvrkc9ThObr7DM8bcwJ3R0pzXCGsTZR7fnY1F75iI2txnTutdkgc4d4xh71GU2y+TPeUe8spclacq2yYDAyEPaOYqX7/Q6fZ5jOYi99MeVYOuCLNUGW68uALvL4e1i0HMJxYMw+qSQ4pQBcPJm54bJ/DwRJOHk882BDKZS5iNVMAzFkM1pKksqGLS+wAA5toDrEoE3D/MTjq/G1qr4gocmQKcECdnH8C4gDKv9omPQNSA2lDdPgc082yCSDhCWW07roBCSw9YJJoy5XtZK1CXmlhtXmsPKDkNSbWp2qJZAVUB54TbiJLzb/pAIfRP0IiwAk6p2cVzOoQJOPIf0wdSkPQ/0AKt0xBUgHq24fbQtwDVwX88x8Asw3QDelqx8XlurHsXyY3oXB7wKvBHtFLg3/EDq+MHcAM1xAoAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB5klEQVR4Xu1VoW4CQRAdmgpSWYUtDo1q+INKJOkXFCSuQTV1yMInVCL7BwSFxrX2VGVz7po38O5mt7t7RypacS+5BG53583Mezcr0qJFiz9G55f8ReD8WTHP2iwSJIyhUewmm5wquw8vSrhd3pbEw6th+T5fz2xCtfEvayQItbgkf8tu5Hn5KvuvvYYZ9e+l2xtInh1qwlZIZVggMEkIVPj0/il3vQ8ZzXf6n11RbFYi46ntRLILsUUlJ0CkgUW0OiaA5JCIStAblOsekglEJVDSCFi9yE5kPtEOUHs/8Xw9o4zBRC6iLAkgucf5RHfAAwQSwRo6Y9+dEPRTVAK21ILtt6TWG44XPJivw+FMmtAPEiNANxb966MPxtPq2Mk39I6VSuTInZQAB6ApHx+UAZ4giZLy8YDZYTyiBcYScKqHptaUvv5YY3dCM4DvsM/uTXaAAXGAFYaMR2ANZ7TN2cF58NlG5CtCHij8zQjuG88buYom51Sqalx3fAmc1luN+ZsB6AtWbQNjLx52zvmS3LsifRewasiwXYoOHbgd5M6g2qx+3AHVsKoQuqjqLqMSHLsLXDqJKcnK7Z7UDRn0QEhPgsH8QRUaUiliIjoJrW6+uVIGbEJqkZqEQHB+N0Bd3BYt/g++AcEmCcUVBT+EAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABMElEQVR4Xu2UsQrCMBCGqzg4O7nqY9g38BF8BHHsJk7SzVF9BEdHX8HJ2U3XTo7SLfIHG9IkzV0KUoR8UGjDJf+fu+slSaRjei31RcO+4PNCNyjh4XJf81AeV/o3+1xuoBK+vW9SKM2uziSEGuk7T6kjxSGM51JMnFvW2UKuIzNadppKpeAYULeG+Hz8tAxAPN+dautmiZqgDKgbhIi7MtjWgEo79+ZALwcFlQFJqLhZDh++v0BUTacbMEvB+d5MR/Dg1PIaoNIXSLABIGQ3nw+WVlnc9Vtx4yxYPdAluJnYPl7oB/ngHWvIjmaMG2dBjWKqD6r93DiLAZVeogcU3DiT2AP/3QP4I1BTTLq2PUA2oY/viP0p3P+bGxfnQJwD4aMY5LM0yRm9zo3T6XwQRT7phSbiSjyI1AAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB1UlEQVR4Xu1VO07DQBBdU0UpqdxCl9oV5AYcgSMgynSIKqKjBI5ByQ1CKtfpQusqZeTO6C07q/F4bJZxJILEkyxZs95583kzdu4vo9yXzXK7a8bkcGK9zInHBmHGISpgBmX960EgAHMWztk0oPXcqoPMGj0Ir/IP91adeRf356dmX2Ycov//Y2iqwFGIEP0nAUKMxbQwidBUAYATWsnNewDgC2jMMkqtALZda+MNVEDbjL3bMimAyc2TfyTQewEi4oSabRA8W/+OEocyt84wDcyOIBs8/Fu8k11jVSuAbKmvPHO8L7c72oDRH2zA3eLarR4v/DuvGmz1y62atTo6qaLCGKIN88U6EoCYgiDI8xCM59Yq0BTTYrhJzsWfEGVe7ktPjipIIKBQVX7kW6JVAD2LWcjoPV6fv4jfV5oQB+8AdbVRuaOASHRCeF6AEBTEN8ln8eFC7btD38txThpDiYfLeceGSlnQ2wIOUnCciNCCUEp1R/TdkS1QA/BjlM8GEyLylG8l2N1Ma0H2HblGCqc8KI1UnPePIV3WHCq2rK42cJbyO+5829uC4LDVDl46puboA0qXwfNqhkBbSIk6OtYcCPB9T74124/Rmd8BaD8dzXYc+ARAaV29AJpzUgAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABrklEQVR4Xu1Wu04DMRA0iOJESXUtdKlTofwBn8AnRCnTISpEl/LgEygp+QNEdTUdaVNRRumC5uRd/NpbnxySgox0usROvOPZnbWN+e84CQTY7kkQjnsWBmzXbTc0mX+Y98V1xKd0fHw+9taMFKimjbmb35rHxYv3w12NbZ5nWJfjnu5JchGxAvXoTzltVp+eAgcvwpBAH9ghfSrZHRLU9XNroAsOh5BLJICcQ1C1tcrQmN/gBFhRxOsTTzlqiHGyCNCuQw/DsknEJMQ4USOSOiMFl8hYfzOCOkEqcjYbYVvVo+5BKtp1y49Njfeupk03jzfm3f9KKdMU8AAV3CJ8+Prm+furCylGL/pc4LGmfINEWAsEpAFzeCfqI6nCIAVoUQRwdw/gO1QQC1NAbh9QQSkIi1FDH4Fk1VIAN+f0mRqVQKLMBVzZQaWTG1IOyXGBmgLuZk5zcSHlnPpAcDZE0IoQsnnVC3knpvFkBgnJGRZlrRiLuJ0NuxrQhoEiAkBEQkPOQZRiph6fO4J8Kx7aSIYitGh0JaNe/7a6NDf1Mlq/dNwW6/FWzAoc/FZ8xA8X6upWDoMRbwAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABmUlEQVR4Xu2WPU7DQBCF14jC4gS0lKldIW7CESLKdNTpUkY5AkfgBogqta/gEyB3RrN4VrPjefuTgEThT7Ki/Hje2zez6zi3svK3TM75C9JcqJ8s6pyvO7Xboy8/nl74swW1BrwwF0aQoP4NMnELq8REwh+Hx+Rt3amwqnNFBoJ4TvgSbkpuojhrxM9fZ4786hnwg2SJd3ed6Z3ENU+7TzgDqQRMcRKexfUA0/sGGUODW9QCRglPtFq65uK85xcmRIKL7VtlYCYIS8iEMAKT0MBzoN0eJ9l7sXpvgHgfHkK9/eFND9zU3m8WguPQR5ooAXTSmeLE6+7Zv8oUwA6LauuDCA4eH6+gqMk49M5KQVI9A7Sl6PotdEzhASJR53j4DcdOVMwAp+mx+pQzYX7PCLNFQ2gbsKdXGl48FWfhMCsFNRIJGAYIGiqVmhxKXsyPufwioAHCXIEwAdtXI06U/h8I8MrGoY+2ZG67IdBhkUyhFqN1gdQ50Mw3XkVKHPVRA/uaIydeaoApNiKSS7W42kBkJEFWdOVf8Q22Dbp1gab2KQAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB8ElEQVR4XsVWoW7DMBBNq4GocKi4rDho6l8M7wuywtGh0cEsXzC8v6iGgseKiwarsE3PyqVn+3x2E2t7UkAT+93du+eri2IGXo7fPzO258G/JtGdu79TIFRpWTdeEtlVoSBSxdI7KanZkEi1d9nbQ4RuUDcQvoeCR5VB7/CECGJVxb4Dyf5QyGA67fEALk0ZDySVI5kJCjJDuN56j5NYkiILzZ0IVK0qrDFHrTt3xW7zEDV0f/qiNYYfhfTtXoylJsCAqpOCE4YkovzWgkCmXvDD8d3E2T192mp8vFm/U5JY0g64EzKR+UImZPJ60L6RCcHLT8INsTxvbk1w9ByLee9T+q4A/lkcXu8K4u5b4yuDUQFgCFpww5TrrccN6atVdel3u/fWGPOxvRI3EDMJjppPfv8oBnQ9AMR8YCmQjMFsqHys3jFgKqwE0Ht3YknGondl3ZiHVSqdghHSf8GSHAkDovdklmGX2iKqPuQBzgF+cPMCx9MgZcYQG7njCHbHM01QCRRTrdBJQiQKIWY+gmpCrow2ZFzwtaGBZvXHBQ0k2syHEiAezcuRs7ipiNCfURCKL66+D5ik68YawUHQrUhaEJMTSL24TkLsPkiVTiLXoFUealWKWlch9VqeXYXYNVvrefINeCq0AFmDZyVz8AuDgqFcUmt2iwAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABIklEQVR4XmNgGAWjYBQMMGAk0f7/RKgnyUwWIgxEARwSmji1/HhxHaccLsBEso6gbIaj95YwgGhqAJJDAAZ+TMvBFzKEogoeTcjxRYym/xxZUxAWr5uK4ghoFIDMxKkOSQ0G+M8hoYkVgwyEqgbLn/12FiYGp0Hi6Oqa773DMA9JDRigpoGgbIbqY0fxx29QNoN1yXEGUEiAEiQMY4CgbIbWnmVgH8MwNoCRBrwk7jPUIsUvtlR/tMeSwZjLGF8agANwlKFFFTJASQO44peYuAUBbOqQEyvIMwTTAHr8YotbYtMAtjSFngYGPAQw0gB6/I6mgdE0MJoGhn0aIL1BQiJArrSwAZo7gBAguUFCyEAGBkiDhIA6slpE1AYktZ6HLwAAxJ87UN3/lFYAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACcUlEQVR4Xu1WLWzbQBR+ngaioYw1ZYFW0VTUGIZtLKNjCxzz2HBZDceioeHAsY1ZQ1VRFWjWstVoCvP03fxOz3fvcmdlK+onOVbOd+999/6JniAwLTddXtcd3kSE51gYeZu7X+Y9uVh5Mp8dqyGCLLbheWzDMbi4vu3ez2ZUNbugmFQCxnSfbu+ifLZtQ7uiyGByqfx+q5OQBKx/ZquciDbUVmusZVLx/OVkQKJ52A/+s/Jyntubs/L9z63nEhkDWVut7Ya/JIxyS8xVDsi1av2BcHNNuZQt4QUhs90VBUxulEOJppyBb1Befy9pNZ17N2+rddB1HgEw7ZV7N0wBYgDgi0DetNxgSU3rUBDCFeqBGJo3b4nyhd0mcl9NSXVRmj4VCEZ2A6NYVjS/KgfWcOVpBDqO+kN+dyGz4cf+gdp9a7dId7jn/ksllMpj0AhYlm6Oh5C6T4NGYFTwHaMc0LJgkAGsIFYBGfD/GGgEOuQyCopE6k3H+B8IxgAXlDHA7ZuPlXkYbhOSpT1EwB4CiVQi2HezXJpyjEeSkLg8O80m0xMbZ8F2zMzRlGIkoAxKi3xB726Ivr4iU4DQGfvpimFqzOXZqV2wLrj+XZuxCV9k8wj18UNgEpDHXbCXySluU90SOH9ReIEX8mMKmIToKWrZD1VCzAYDPbBEyBowN+o+3ODuyeva3L4PPq/GBGOAfdW30qg1JovXhgRwT2Rih61wTmSCz80ANwvYRAiU7vOXb2bDoWHCBUhoYxcmK/xAJojIVu9ZADdH1MsRqp8NPWuMhZBp42FAAOyQNsr8Zg6MsUYq1JEs9fC/QCgLnvBo+APLuUwOgVqVQgAAAABJRU5ErkJggg=="];
+
+/* ---------- costanti ---------- */
+const MAX_DADI = 10, MAX_RILANCI = 3, MAX_RITOCCHI = 3, MAX_RILANCI_DIFF = 2, MAX_RITOCCHI_DIFF = 2;
+const MAX_DIFESA = 4, MAX_CAMPO = 10, MAX_CAS = 3, PV_GIOCATORE = 20, MAX_RISORSA = 10;
+const N_POOL = 15, N_MAZZO = 10;
+
+/* ---------- carte ---------- */
+const AZ = { NULLA: 0, DANNO_SP: 1, CARICA_SP: 2, DANNO_SX: 3, DANNO_FISSO: 4, LIMITA_DIFESA: 5, DANNO_POT: 6,
+  CARICA_POT: 7, CARICA_SENTENZA: 8, DANNO_SENTENZA: 9, RIPARA_ADIACENTI: 10, DANNO_SOGLIA_SENTENZA: 11,
+  RIPARA_SE: 12, DANNO_CARTE: 13, BLOCCA_DADO: 14, RIMUOVI_DADO: 15, AVANZA_ADIACENTI: 16 };
+const OM = { NESSUNA: 0, DANNO_SX: 1, DANNO_TUTTI: 2, RIDUCI_PS: 3, CARICA_POT: 4, RIDUCI_POT: 5 };
+const a = (t, v = 0) => ({ t, v });
+const cs = (t, v = 0, v2 = 0) => ({ t, v, v2 });
+const POOL = [
+  { nome: "Misery Extractor", pv: 6, cas: [cs('=', 2), cs('=', 3)], az: [a(AZ.NULLA), a(AZ.DANNO_SX), a(AZ.DANNO_SX), a(AZ.DANNO_SX)], om: OM.DANNO_SX, omv: 2 },
+  { nome: "Infernal Power Complex", pv: 3, cas: [cs('=', 1), cs('=', 1), cs('=', 1)], az: [a(AZ.NULLA), a(AZ.CARICA_SP), a(AZ.NULLA), a(AZ.CARICA_SP)], om: OM.DANNO_TUTTI, omv: 1 },
+  { nome: "Design Flaw", pv: 4, cas: [cs('=', 3), cs('=', 4)], az: [a(AZ.NULLA), a(AZ.DANNO_FISSO, 3), a(AZ.DANNO_FISSO, 3), a(AZ.NULLA), a(AZ.DANNO_FISSO, 3)], om: OM.RIDUCI_PS, omv: 2 },
+  { nome: "Thought Siphon", pv: 4, cas: [cs('=', 6), cs('=', 6)], az: [a(AZ.NULLA), a(AZ.DANNO_FISSO, 3), a(AZ.DANNO_FISSO, 3), a(AZ.LIMITA_DIFESA), a(AZ.NULLA)] },
+  { nome: "Extinction Collider", pv: 6, cas: [cs('o', 4, 5)], az: [a(AZ.NULLA), a(AZ.DANNO_POT), a(AZ.CARICA_POT), a(AZ.DANNO_POT), a(AZ.CARICA_POT)] },
+  { nome: "Recycling Vats", pv: 6, cas: [cs('o', 6, 1)], az: [a(AZ.NULLA), a(AZ.DANNO_FISSO, 4), a(AZ.DANNO_FISSO, 4), a(AZ.RIPARA_ADIACENTI, 2), a(AZ.DANNO_FISSO, 4)] },
+  { nome: "Synaptic Disruptor", pv: 4, cas: [cs('o', 4, 5)], az: [a(AZ.NULLA), a(AZ.CARICA_SENTENZA), a(AZ.DANNO_SENTENZA)] },
+  { nome: "Cerebral Amplifier", pv: 4, cas: [cs('~'), cs('~')], az: [a(AZ.NULLA), a(AZ.DANNO_SOGLIA_SENTENZA), a(AZ.DANNO_SOGLIA_SENTENZA)] },
+  { nome: "Pulse Pool", pv: 3, cas: [cs('=', 6), cs('=', 1)], az: [a(AZ.NULLA), a(AZ.CARICA_POT), a(AZ.CARICA_POT), a(AZ.DANNO_FISSO, 3)] },
+  { nome: "Logic Mainframe", pv: 4, cas: [cs('~'), cs('~')], az: [a(AZ.NULLA), a(AZ.CARICA_SENTENZA), a(AZ.CARICA_SENTENZA)], om: OM.CARICA_POT, omv: 2 },
+  { nome: "Populace Grinder", pv: 3, cas: [cs('=', 3), cs('=', 3)], az: [a(AZ.NULLA), a(AZ.DANNO_FISSO, 4), a(AZ.RIPARA_SE, 3)] },
+  { nome: "Impact Nexus", pv: 4, cas: [cs('~'), cs('~')], az: [a(AZ.NULLA), a(AZ.DANNO_CARTE)], om: OM.RIDUCI_POT, omv: 1 },
+  { nome: "Soul Harvester", pv: 3, cas: [cs('+', 0), cs('+', 1), cs('+', 2)], az: [a(AZ.NULLA), a(AZ.DANNO_FISSO, 5), a(AZ.BLOCCA_DADO), a(AZ.DANNO_FISSO, 5)] },
+  { nome: "Stasis Generator", pv: 6, cas: [cs('=', 3), cs('<', 3)], az: [a(AZ.NULLA), a(AZ.RIMUOVI_DADO), a(AZ.NULLA), a(AZ.RIMUOVI_DADO)] },
+  { nome: "Hard Cycle Storage", pv: 5, cas: [cs('=', 3), cs('>', 3)], az: [a(AZ.NULLA), a(AZ.AVANZA_ADIACENTI), a(AZ.DANNO_FISSO, 4), a(AZ.AVANZA_ADIACENTI)] },
+];
+const NUCLEO = { nome: "Doom Core", pv: 4, cas: [cs('=', 6), cs('=', 6), cs('=', 6)], az: [a(AZ.NULLA), a(AZ.DANNO_SP), a(AZ.CARICA_SP), a(AZ.CARICA_SP)], om: OM.NESSUNA, omv: 0 };
+const prendi = idx => idx < 0 ? NUCLEO : POOL[idx];
+const artIdx = idx => idx < 0 ? N_POOL : idx;
+const LETTERE = "ABCDEF";
+
+/* ---------- lingua ---------- */
+let lingua = 0;
+const TR = (it, en) => lingua ? en : it;
+function azioneDesc(x) {
+  switch (x.t) {
+    case AZ.NULLA: return TR("Nulla", "Nothing");
+    case AZ.DANNO_SP: return TR("Danno = Potere + Sentenza", "Damage = Power + Sentence");
+    case AZ.CARICA_SP: return TR("Carica Potere +1 e Sentenza +1", "Charge Power +1 and Sentence +1");
+    case AZ.DANNO_SX: return TR("Danno = PV della carta a sinistra", "Damage = HP of the left card");
+    case AZ.DANNO_FISSO: return TR(`Danno ${x.v}`, `Damage ${x.v}`);
+    case AZ.LIMITA_DIFESA: return TR("Difesa max 1 (turno dopo)", "Max defense 1 (next turn)");
+    case AZ.DANNO_POT: return TR("Danno = Potere", "Damage = Power");
+    case AZ.CARICA_POT: return TR("Carica Potere +1", "Charge Power +1");
+    case AZ.CARICA_SENTENZA: return TR("Carica Sentenza +1", "Charge Sentence +1");
+    case AZ.DANNO_SENTENZA: return TR("Danno = Sentenza", "Damage = Sentence");
+    case AZ.RIPARA_ADIACENTI: return TR(`Ripara ${x.v} PV alle carte adiacenti`, `Heal ${x.v} HP to adjacent cards`);
+    case AZ.DANNO_SOGLIA_SENTENZA: return TR("Danno 3 (5 se Sentenza > 5)", "Damage 3 (5 if Sentence > 5)");
+    case AZ.RIPARA_SE: return TR(`Auto-ripara ${x.v} PV`, `Self-heal ${x.v} HP`);
+    case AZ.DANNO_CARTE: return TR("Danno = carte in campo", "Damage = cards in play");
+    case AZ.BLOCCA_DADO: return TR("Blocca 1 dado (turno dopo)", "Lock 1 die (next turn)");
+    case AZ.RIMUOVI_DADO: return TR("Rimuove un dado (per sempre se Sentenza > 6)", "Removes a die (permanent if Sentence > 6)");
+    case AZ.AVANZA_ADIACENTI: return TR("Le carte accanto fanno 2 passi", "Adjacent cards take 2 steps");
+  }
+  return "";
+}
+function morteDesc(c) {
+  if (c.om === OM.DANNO_SX) return TR(`Alla morte: ${c.omv} danni alla carta a sinistra`, `On death: ${c.omv} damage to the left card`);
+  if (c.om === OM.DANNO_TUTTI) return TR(`Alla morte: ${c.omv} danni a tutte le altre carte`, `On death: ${c.omv} damage to all other cards`);
+  if (c.om === OM.CARICA_POT) return TR(`Alla morte: Potere +${c.omv}`, `On death: Power +${c.omv}`);
+  if (c.om === OM.RIDUCI_POT) return TR(`Alla morte: Potere -${c.omv}`, `On death: Power -${c.omv}`);
+  if (c.om === OM.RIDUCI_PS) return TR(`Alla morte: -${c.omv} Potere e Sentenza`, `On death: -${c.omv} Power and Sentence`);
+  return "";
+}
+
+/* ---------- icone delle azioni (bitmap 7x7 come sul GBA) ---------- */
+const IC = { NESSUNA: 0, DANNO: 1, RIPARA: 2, BLOCCO: 3, CARICA: 4, AVANZA: 5 };
+const IC_DISEGNO = [null,
+  ["...###.", "..###..", ".###...", ".######", "...###.", "..##...", ".#....."],
+  ["..#.##.", "..#####", "...###.", "..###..", ".###...", "###....", "##....."],
+  ["..###..", ".#...#.", ".#...#.", "#######", "###.###", "###.###", "#######"],
+  ["...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###.."],
+  ["##..##.", ".##..##", "..##..#", "...##..", "..##..#", ".##..##", "##..##."]];
+const IC_COL = [null, "#f2c14e", "#2fe39b", "#a78bfa", "#3fd0e0", "#d6ecff"];
+function iconaAzione(t) {
+  switch (t) {
+    case AZ.NULLA: return IC.NESSUNA;
+    case AZ.DANNO_SP: case AZ.DANNO_SX: case AZ.DANNO_FISSO: case AZ.DANNO_POT: case AZ.DANNO_SENTENZA:
+    case AZ.DANNO_SOGLIA_SENTENZA: case AZ.DANNO_CARTE: return IC.DANNO;
+    case AZ.RIPARA_ADIACENTI: case AZ.RIPARA_SE: return IC.RIPARA;
+    case AZ.LIMITA_DIFESA: case AZ.BLOCCA_DADO: case AZ.RIMUOVI_DADO: return IC.BLOCCO;
+    case AZ.CARICA_SP: case AZ.CARICA_POT: case AZ.CARICA_SENTENZA: return IC.CARICA;
+    case AZ.AVANZA_ADIACENTI: return IC.AVANZA;
+  }
+  return IC.NESSUNA;
+}
+const _icCache = {};
+function iconaSVG(ic) {
+  if (ic <= 0) return "";
+  if (_icCache[ic]) return _icCache[ic];
+  let r = "";
+  IC_DISEGNO[ic].forEach((row, y) => { for (let x = 0; x < 7; x++) if (row[x] === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; });
+  return _icCache[ic] = `<svg viewBox="0 0 7 7" fill="${IC_COL[ic]}" shape-rendering="crispEdges">${r}</svg>`;
+}
+const SCUDO_SVG = `<svg width="14" height="14" viewBox="0 0 7 7" fill="#4c8dff" shape-rendering="crispEdges"><path d="M0 0h7v4l-3.5 3L0 4z"/><path d="M1 1h5v3l-2.5 2L1 4z" fill="#bfe0ff"/></svg>`;
+
+/* ---------- generatore casuale (xorshift32, seme opzionale ?seed=N) ---------- */
+let seme = 1;
+function rngSeed(s) { seme = (s >>> 0) || 1; }
+function rng32() { seme ^= seme << 13; seme >>>= 0; seme ^= seme >>> 17; seme ^= seme << 5; seme >>>= 0; return seme; }
+const tiraDado = () => (rng32() % 6) + 1;
+rngSeed(new URLSearchParams(location.search).get("seed") ? +new URLSearchParams(location.search).get("seed") : (Date.now() ^ (Math.random() * 4294967296)));
+
+/* ---------- stato di gioco (come i globali del C) ---------- */
+let difficile = 0;
+let mazzo = [], prossima = 0;
+let campo = [], pvCampo = [], etaCampo = [], passiExtra = [];
+let nDadi = 5, nAttivi = 5;
+let dadi = [], rilanciato = [], ritoccato = [], statoDado = []; /* statoDado: 0 libero, 1 assegnato, 2 speso, 3 difesa */
+let selezionato = 0, rilanciUsati = 0, ritocchiUsati = 0, tirato = 0;
+let iniziata = 0, vinto = 0, perso = 0, turno = 1;
+let pvGiocatore = PV_GIOCATORE, potere = 0, sentenza = 0;
+let ultimoDanno = 0, ultimaDifesa = 0, ultimoLordo = 0;
+let attacco = 0, bersaglio = 0, colpitaIdx = 0, colpitaPv = 0;
+let riempita = [], dadoIn = [];
+let limiteDifesa = MAX_DIFESA, prossimoLimite1 = 0, dadiBloccati = 0, prossimoBlocco = 0;
+const maxRilanci = () => difficile ? MAX_RILANCI_DIFF : MAX_RILANCI;
+const maxRitocchi = () => difficile ? MAX_RITOCCHI_DIFF : MAX_RITOCCHI;
+const caricaPotere = n => { potere = Math.min(MAX_RISORSA, potere + n); };
+const caricaSentenza = n => { sentenza = Math.min(MAX_RISORSA, sentenza + n); };
+
+function preparaMazzo() {
+  const m = []; for (let i = 0; i < N_POOL; i++) m[i] = i;
+  for (let i = N_POOL - 1; i > 0; i--) { const j = rng32() % (i + 1); const t = m[i]; m[i] = m[j]; m[j] = t; }
+  mazzo = m.slice(0, N_MAZZO - 1); mazzo.push(-1); /* 9 a caso + Doom Core in fondo */
+  prossima = 0; campo = []; pvCampo = []; etaCampo = [];
+}
+function entraCarta() {
+  if (campo.length >= MAX_CAMPO || prossima >= N_MAZZO) return;
+  const idx = mazzo[prossima++];
+  campo.unshift(idx); pvCampo.unshift(prendi(idx).pv); etaCampo.unshift(0);
+}
+const dadiDisponibili = () => Math.max(1, nDadi - dadiBloccati);
+function difesaConta() { if (!tirato) return 0; let n = 0; for (let i = 0; i < nAttivi; i++) if (statoDado[i] === 3) n++; return n; }
+function difesaSomma() { if (!tirato) return 0; let s = 0; for (let i = 0; i < nAttivi; i++) if (statoDado[i] === 3) s += dadi[i]; return s; }
+
+function casellaOk(c, v) {
+  if (c.t === '=') return v === c.v;
+  if (c.t === 'o') return v === c.v || v === c.v2;
+  if (c.t === '<') return v < c.v;
+  if (c.t === '+' || c.t === '~') return true; /* il vincolo si controlla in assegna() */
+  return v > c.v;
+}
+
+function ritocca(delta) {
+  if (ritocchiUsati >= maxRitocchi()) return;
+  if (statoDado[selezionato] !== 0 || rilanciato[selezionato] || ritoccato[selezionato]) return;
+  const nuovo = dadi[selezionato] + delta;
+  if (nuovo < 1 || nuovo > 6) return;
+  dadi[selezionato] = nuovo; ritoccato[selezionato] = 1; ritocchiUsati++;
+}
+let rollFine = []; /* animazione: istante in cui ogni dado si ferma */
+function rilancia() {
+  if (rilanciUsati >= maxRilanci()) return;
+  if (statoDado[selezionato] !== 0 || rilanciato[selezionato] || ritoccato[selezionato]) return;
+  dadi[selezionato] = tiraDado(); rilanciato[selezionato] = 1; rilanciUsati++;
+  rollFine[selezionato] = Date.now() + 450;
+}
+function mettiDifesa() {
+  if (statoDado[selezionato] !== 0) return;
+  if (difesaConta() >= limiteDifesa) return;
+  statoDado[selezionato] = 3;
+}
+function togliDifesa() { if (statoDado[selezionato] === 3) statoDado[selezionato] = 0; }
+function tira() {
+  nAttivi = dadiDisponibili();
+  for (let i = 0; i < nAttivi; i++) {
+    dadi[i] = tiraDado(); rilanciato[i] = 0; ritoccato[i] = 0; statoDado[i] = 0;
+    rollFine[i] = Date.now() + 450 + 110 * i; /* i dadi si fermano uno dopo l'altro */
+  }
+  rilanciUsati = 0; ritocchiUsati = 0; selezionato = 0; tirato = 1;
+}
+
+/* rimuove la carta i applicando l'effetto alla morte (anche a catena) */
+function sconfitta(i) {
+  const c = prendi(campo[i]);
+  if (campo[i] === -1) vinto = 1;
+  if (c.om === OM.DANNO_SX) { if (i > 0) pvCampo[i - 1] -= c.omv; }
+  else if (c.om === OM.DANNO_TUTTI) { for (let j = 0; j < campo.length; j++) if (j !== i) pvCampo[j] -= c.omv; }
+  else if (c.om === OM.RIDUCI_PS) { potere = Math.max(0, potere - c.omv); sentenza = Math.max(0, sentenza - c.omv); }
+  else if (c.om === OM.CARICA_POT) caricaPotere(c.omv);
+  else if (c.om === OM.RIDUCI_POT) potere = Math.max(0, potere - c.omv);
+  campo.splice(i, 1); pvCampo.splice(i, 1); etaCampo.splice(i, 1);
+  if (nDadi < MAX_DADI) nDadi++;
+  for (let j = 0; j < campo.length; j++) {
+    if (pvCampo[j] <= 0) { sconfitta(j); j = -1; }
+  }
+}
+function annullaAttacco() {
+  const c = prendi(campo[bersaglio]);
+  for (let k = 0; k < c.cas.length; k++) if (riempita[k]) statoDado[dadoIn[k]] = 0;
+  attacco = 0;
+}
+
+/* assegna il dado 'selezionato' alla prima casella adatta della carta bersaglio.
+   0 = non va, 1 = inserito, 2 = carta colpita, 3 = carta sconfitta */
+function assegna() {
+  const d = selezionato;
+  if (statoDado[d] !== 0) return 0;
+  const c = prendi(campo[bersaglio]);
+  let trovata = 0;
+  for (let passo = 0; passo < 2 && !trovata; passo++) {
+    for (let k = 0; k < c.cas.length && !trovata; k++) {
+      const eUguale = (c.cas[k].t === '=');
+      if (riempita[k]) continue;
+      if ((passo === 0) !== eUguale) continue;
+      if (casellaOk(c.cas[k], dadi[d])) {
+        if (c.cas[k].t === '~') {
+          let combacia = 1;
+          for (let m = 0; m < c.cas.length; m++)
+            if (m !== k && c.cas[m].t === '~' && riempita[m] && dadi[dadoIn[m]] !== dadi[d]) combacia = 0;
+          if (!combacia) continue;
+        }
+        if (c.cas[k].t === '+') {
+          const ruolo = c.cas[k].v; let A = -1, B = -1;
+          for (let m = 0; m < c.cas.length; m++) {
+            if (c.cas[m].t !== '+' || !riempita[m]) continue;
+            if (c.cas[m].v === 0) A = dadi[dadoIn[m]];
+            if (c.cas[m].v === 1) B = dadi[dadoIn[m]];
+          }
+          const v = dadi[d]; let ok;
+          if (ruolo === 2) ok = (A >= 0 && B >= 0 && v === A + B);
+          else if (ruolo === 0) ok = (v <= 5 && (B < 0 || v + B <= 6));
+          else ok = (v <= 5 && (A < 0 || v + A <= 6));
+          if (!ok) continue;
+        }
+        riempita[k] = 1; dadoIn[k] = d; statoDado[d] = 1; trovata = 1;
+      }
+    }
+  }
+  if (!trovata) return 0;
+  for (let k = 0; k < c.cas.length; k++) if (!riempita[k]) return 1;
+  for (let k = 0; k < c.cas.length; k++) statoDado[dadoIn[k]] = 2;
+  attacco = 0;
+  colpitaIdx = campo[bersaglio];
+  pvCampo[bersaglio]--;
+  colpitaPv = pvCampo[bersaglio] > 0 ? pvCampo[bersaglio] : 0;
+  if (pvCampo[bersaglio] <= 0) { sconfitta(bersaglio); return 3; }
+  return 2;
+}
+
+/* ---------- turno nemico ---------- */
+let faseBlocco = 0; /* diagnostica: non usato */
+function eseguiAzione(i, pos, out) {
+  const c = prendi(campo[i]); const x = c.az[pos];
+  switch (x.t) {
+    case AZ.NULLA: break;
+    case AZ.DANNO_SP: out.d += potere + sentenza; break;
+    case AZ.CARICA_SP: caricaPotere(1); caricaSentenza(1); break;
+    case AZ.DANNO_SX: if (i > 0) out.d += pvCampo[i - 1]; break;
+    case AZ.DANNO_FISSO: out.d += x.v; break;
+    case AZ.LIMITA_DIFESA: prossimoLimite1 = 1; break;
+    case AZ.DANNO_POT: out.d += potere; break;
+    case AZ.CARICA_POT: caricaPotere(1); break;
+    case AZ.CARICA_SENTENZA: caricaSentenza(1); break;
+    case AZ.DANNO_SENTENZA: out.d += sentenza; break;
+    case AZ.RIPARA_ADIACENTI:
+      if (i > 0) pvCampo[i - 1] = Math.min(prendi(campo[i - 1]).pv, pvCampo[i - 1] + x.v);
+      if (i + 1 < campo.length) pvCampo[i + 1] = Math.min(prendi(campo[i + 1]).pv, pvCampo[i + 1] + x.v);
+      break;
+    case AZ.DANNO_SOGLIA_SENTENZA: out.d += (sentenza > 5) ? 5 : 3; break;
+    case AZ.DANNO_CARTE: out.d += campo.length; break;
+    case AZ.BLOCCA_DADO: prossimoBlocco++; break;
+    case AZ.RIMUOVI_DADO: if (sentenza > 6) { if (nDadi > 1) nDadi--; } else prossimoBlocco++; break;
+    case AZ.AVANZA_ADIACENTI: break; /* gia' applicato in sommaDannoNemici() */
+    case AZ.RIPARA_SE: pvCampo[i] = Math.min(c.pv, pvCampo[i] + x.v); break;
+  }
+}
+function sommaDannoNemici() {
+  const out = { d: 0 };
+  passiExtra = campo.map(() => 0);
+  for (let i = 0; i < campo.length; i++) {
+    const c = prendi(campo[i]);
+    if (c.az[etaCampo[i] % c.az.length].t !== AZ.AVANZA_ADIACENTI) continue;
+    if (i > 0) passiExtra[i - 1]++;
+    if (i + 1 < campo.length) passiExtra[i + 1]++;
+  }
+  for (let i = 0; i < campo.length; i++) {
+    const c = prendi(campo[i]);
+    for (let e = 0; e <= passiExtra[i]; e++) eseguiAzione(i, (etaCampo[i] + e) % c.az.length, out);
+  }
+  return out.d;
+}
+/* danno lordo del prossimo turno nemico, senza effetti collaterali */
+function dannoPrevisto() {
+  const sp = potere, ss = sentenza, l1 = prossimoLimite1, pb = prossimoBlocco, nd = nDadi, pvc = pvCampo.slice(), pe = passiExtra.slice();
+  const d = sommaDannoNemici();
+  potere = sp; sentenza = ss; prossimoLimite1 = l1; prossimoBlocco = pb; nDadi = nd; pvCampo = pvc; passiExtra = pe;
+  return d;
+}
+function turnoNemici() {
+  const danno = sommaDannoNemici(); const dif = difesaSomma();
+  const netto = Math.max(0, danno - dif);
+  pvGiocatore -= netto; ultimoLordo = danno; ultimoDanno = netto; ultimaDifesa = dif;
+  if (pvGiocatore <= 0) perso = 1;
+}
+function fineTurno() {
+  if (attacco) annullaAttacco();
+  turnoNemici();
+  limiteDifesa = prossimoLimite1 ? 1 : MAX_DIFESA; prossimoLimite1 = 0;
+  dadiBloccati = prossimoBlocco; prossimoBlocco = 0;
+  tirato = 0; turno++;
+  for (let i = 0; i < campo.length; i++) etaCampo[i] += 1 + passiExtra[i];
+  entraCarta();
+  rilanciUsati = 0; ritocchiUsati = 0;
+}
+function nuovaPartita() {
+  preparaMazzo();
+  nDadi = 5; nAttivi = 5;
+  for (let k = 0; k < 3; k++) entraCarta();
+  iniziata = 1; vinto = 0; perso = 0; turno = 1; tirato = 0; attacco = 0;
+  rilanciUsati = 0; ritocchiUsati = 0; pvGiocatore = PV_GIOCATORE; potere = 0; sentenza = 0;
+  ultimoDanno = 0; ultimaDifesa = 0; ultimoLordo = 0; limiteDifesa = MAX_DIFESA; prossimoLimite1 = 0;
+  dadiBloccati = 0; prossimoBlocco = 0; passiExtra = [];
+  dadi = []; rilanciato = []; ritoccato = []; statoDado = []; riempita = []; dadoIn = []; rollFine = [];
+  for (let i = 0; i < MAX_DADI; i++) { dadi[i] = 1; rilanciato[i] = 0; ritoccato[i] = 0; statoDado[i] = 0; }
+}
+
+/* ===================================================================
+   INTERFACCIA
+   =================================================================== */
+const app = document.getElementById("app");
+app.innerHTML = '<div id="vista" style="display:contents"></div>';
+let schermata = "titolo";       /* titolo | gioco | codex | guida */
+let modo = "idle";              /* idle | scegli (sceglie la carta) | attacco */
+let pend = -1;                  /* dado in attesa della scelta della carta */
+let sheet = null;               /* {tipo:'dado'|'carta'|'menu'|'conferma', ...} */
+let finePendente = 0, bloccoInput = 0, guidaPag = 0;
+let suonoOn = true;
+
+try { const s = JSON.parse(localStorage.getItem("dm_opz") || "{}"); if (s.l !== undefined) lingua = s.l; if (s.d !== undefined) difficile = s.d; if (s.s !== undefined) suonoOn = s.s; } catch (e) {}
+function salvaOpz() { try { localStorage.setItem("dm_opz", JSON.stringify({ l: lingua, d: difficile, s: suonoOn })); } catch (e) {} }
+
+/* ---------- suoni (WebAudio, brevi) ---------- */
+let AC = null;
+function beep(f, d, tipo = "square", vol = 0.05, f2 = 0, ritardo = 0) {
+  if (!suonoOn) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime + ritardo, o = AC.createOscillator(), g = AC.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const SND = {
+  tap: () => beep(660, .05), ok: () => beep(880, .07), err: () => beep(160, .18, "sawtooth", .06),
+  roll: () => { for (let i = 0; i < 5; i++) beep(300 + Math.random() * 400, .04, "square", .03, 0, i * .07); },
+  colpo: () => beep(500, .18, "sawtooth", .07, 90), ko: () => { beep(300, .35, "sawtooth", .08, 40); beep(120, .4, "square", .06, 30, .1); },
+  danno: () => beep(120, .3, "sawtooth", .09, 50), fine: () => beep(440, .08), difesa: () => beep(330, .1, "triangle", .07),
+  vittoria: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, "square", .06, 0, i * .12)),
+  sconfitta: () => [392, 330, 262, 196].forEach((f, i) => beep(f, .3, "sawtooth", .07, 0, i * .18)),
+};
+
+/* ---------- helper di disegno ---------- */
+const FACCE = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function pips(n, cls = "") { let h = ""; for (let i = 0; i < 9; i++) h += `<i class="${(FACCE[n] || []).includes(i) ? "o" : ""}"></i>`; return h; }
+const miniDado = n => `<span class="md">${pips(n)}</span>`;
+function chipHTML(c, piena, valore, big) {
+  const cl = "chip" + (piena ? " full" : "") + (big ? " big" : "");
+  let in_ = "";
+  if (piena && valore) return `<span class="${cl}">${miniDado(valore)}</span>`;
+  if (c.t === '=') in_ = miniDado(c.v);
+  else if (c.t === 'o') in_ = miniDado(c.v) + "/" + miniDado(c.v2);
+  else if (c.t === '<' || c.t === '>') in_ = c.t + miniDado(c.v);
+  else if (c.t === '~') in_ = "=";
+  else in_ = c.v === 2 ? "a+b" : (c.v === 1 ? "b" : "a");
+  return `<span class="${cl}">${in_}</span>`;
+}
+function cicloHTML(c, pos, grande) {
+  let h = '<div class="ciclo">';
+  c.az.forEach((x, i) => { h += `<span class="passo${i === pos ? " cur" : ""}">${iconaSVG(iconaAzione(x.t))}</span>`; });
+  return h + "</div>";
+}
+const coloreDadoClasse = i => {
+  const s = statoDado[i];
+  if (s === 2) return "d2"; if (s === 1) return "d1"; if (s === 3) return "d3";
+  if (rilanciato[i]) return "rr"; if (ritoccato[i]) return "rt"; return "";
+};
+const etichettaDado = i => ({ 2: "X", 1: "*", 3: "D" }[statoDado[i]] || (rilanciato[i] ? "R" : (ritoccato[i] ? "+" : "")));
+function sta_ruotando(i) { return (rollFine[i] || 0) > Date.now(); }
+
+/* ---------- schermate ---------- */
+function htmlTitolo() {
+  return `<div class="titolo">
+    <div class="logo"><img src="${ARTE[N_POOL]}" alt=""><h1>DOOM<br>MACHINE</h1><p>${TR("GIOCO DI DADI E CARTE", "DICE &amp; CARD GAME")}</p></div>
+    <button class="btn pri" data-a="nuova">${iniziata && !vinto && !perso ? TR("Riprendi partita", "Resume game") : TR("Nuova partita", "New game")}</button>
+    ${iniziata && !vinto && !perso ? `<button class="btn" data-a="nuova2">${TR("Nuova partita", "New game")}</button>` : ""}
+    <button class="btn" data-a="diff">${TR("Difficoltà", "Difficulty")}: <b style="color:${difficile ? "var(--red)" : "var(--green)"}">${difficile ? TR("Difficile", "Hard") : TR("Normale", "Normal")}</b></button>
+    <div class="riga2"><button class="btn" data-a="codex">Codex</button><button class="btn" data-a="guida">${TR("Guida", "Guide")}</button></div>
+    <div class="riga2"><button class="btn" data-a="lingua">${lingua ? "English" : "Italiano"}</button><button class="btn" data-a="suono">${TR("Suono", "Sound")}: ${suonoOn ? "ON" : "OFF"}</button></div>
+    <div class="nota">${TR("Toccare dadi e carte per giocare", "Tap dice and cards to play")}</div>
+  </div>`;
+}
+
+function htmlHUD() {
+  const pct = Math.max(0, pvGiocatore) / PV_GIOCATORE * 100;
+  const seg = (n, cl) => { let h = ""; for (let i = 0; i < MAX_RISORSA; i++) h += `<i class="${i < n ? "on" : ""}"></i>`; return `<div class="res ${cl}"><b>${cl === "p" ? "P" : "S"}</b><div class="seg">${h}</div></div>`; };
+  let prev = "";
+  if (campo.length && !vinto) {
+    const lordo = dannoPrevisto(), dif = tirato ? difesaSomma() : 0, net = Math.max(0, lordo - dif);
+    prev = `<div class="prev"><span>${TR("Danno in arrivo", "Incoming damage")} <span class="num">${lordo}</span> − ${TR("difesa", "defense")} <span class="sc">${SCUDO_SVG}</span><span class="num">${dif}</span> <small>(${difesaConta()}/${limiteDifesa})</small></span>
+      <span>= <span class="num ${net > 0 ? "neg" : "ok"}">${net}</span> PV</span></div>`;
+  }
+  return `<div class="hud">
+    <div class="r1"><span>${TR("Turno", "Turn")} <b>${turno}</b> · ${TR("Dadi", "Dice")} <b>${nAttivi && tirato ? nAttivi : dadiDisponibili()}</b>${dadiBloccati ? ` <span style="color:var(--violet)">(-${dadiBloccati} ${TR("bloccati", "locked")})</span>` : ""}</span>
+      <button class="btn sm" data-a="menu">☰ Menu</button></div>
+    <div class="pvbar ${pvGiocatore <= 6 ? "low" : ""}"><i style="width:${pct}%"></i><span>${TR("PV", "HP")} ${Math.max(0, pvGiocatore)} / ${PV_GIOCATORE}</span></div>
+    <div class="r3">${seg(potere, "p")}${seg(sentenza, "s")}</div>${prev}</div>`;
+}
+
+function htmlCarta(i, cls = "") {
+  const idx = campo[i], c = prendi(idx), pos = etaCampo[i] % c.az.length;
+  let cas = '<div class="cas">';
+  c.cas.forEach((x, k) => {
+    const piena = attacco && bersaglio === i && riempita[k];
+    cas += chipHTML(x, piena, piena ? dadi[dadoIn[k]] : 0);
+  });
+  cas += "</div>";
+  const cl = "carta" + (attacco && bersaglio === i ? " bers" : "") + (modo === "scegli" ? " scegli" : "") + (cls ? " " + cls : "");
+  return `<div class="${cl}" data-a="carta" data-i="${i}" data-id="c${i}">
+    <img src="${ARTE[artIdx(idx)]}" alt="">
+    <div class="nome">${c.nome}</div>
+    <div class="pv">♥ ${pvCampo[i]}<small>/${c.pv}</small></div>
+    ${cas}${cicloHTML(c, pos)}</div>`;
+}
+
+function htmlDado(i) {
+  const rol = sta_ruotando(i);
+  const v = rol ? 1 + Math.floor(Math.random() * 6) : dadi[i];
+  const et = etichettaDado(i);
+  const cl = "die " + coloreDadoClasse(i) + (rol ? " rolling" : "") + (sheet && sheet.tipo === "dado" && selezionato === i ? " sel" : "");
+  return `<button class="${cl}" data-a="dado" data-i="${i}" data-id="d${i}">${pips(v)}${et ? `<span class="tag">${et}</span>` : ""}</button>`;
+}
+
+function htmlBanner() {
+  if (modo === "scegli") return `<div class="banner"><div class="t"><b>${TR("Attacca", "Attack")}</b>${TR("Tocca la carta da colpire", "Tap the card to hit")}</div><button class="btn sm" data-a="annulla">${TR("Annulla", "Cancel")}</button></div>`;
+  if (modo === "attacco" && attacco) {
+    const c = prendi(campo[bersaglio]);
+    let ch = ""; c.cas.forEach((x, k) => { ch += chipHTML(x, riempita[k], riempita[k] ? dadi[dadoIn[k]] : 0, true) + " "; });
+    return `<div class="banner"><div class="t"><b>${TR("Attacco a", "Attacking")} ${c.nome}</b>${ch}<div style="margin-top:4px;color:var(--dim)">${TR("Tocca i dadi per riempire le caselle", "Tap dice to fill the slots")}</div></div><button class="btn sm" data-a="annulla">${TR("Annulla", "Cancel")}</button></div>`;
+  }
+  return "";
+}
+
+function htmlGioco() {
+  let campoH = "";
+  if (!campo.length) campoH = `<div class="vuoto">${TR("Nessuna carta in campo", "No cards in play")}</div>`;
+  for (let i = 0; i < campo.length; i++) campoH += htmlCarta(i);
+  let dadiH;
+  if (!tirato) dadiH = `<div class="vuoto">${TR("Tira i dadi per iniziare il turno", "Roll the dice to start the turn")}</div>`;
+  else { dadiH = '<div class="dadi">'; for (let i = 0; i < nAttivi; i++) dadiH += htmlDado(i); dadiH += "</div>"; }
+  const barra = !tirato
+    ? `<button class="btn pri" data-a="tira">${TR("🎲 Tira i dadi", "🎲 Roll dice")}</button>`
+    : `<button class="btn red" data-a="fine">${TR("Fine turno ▶", "End turn ▶")}</button>`;
+  return `${htmlHUD()}<div class="campo ${campo.length <= 6 ? "g3" : ""}">${campoH}</div>${htmlBanner()}<div class="tray">${dadiH}</div><div class="barra">${barra}</div>`;
+}
+
+function htmlSheet() {
+  if (!sheet) return "";
+  let body = "";
+  if (sheet.tipo === "dado") {
+    const s = statoDado[selezionato];
+    let o = "";
+    if (s === 3) o += `<button class="btn" data-a="v-togli">${TR("Togli dalla difesa", "Remove from defense")}</button>`;
+    else if (s === 0) {
+      const intatto = !rilanciato[selezionato] && !ritoccato[selezionato];
+      if (intatto && rilanciUsati < maxRilanci()) o += `<button class="btn" data-a="v-rilancia">${TR("Rilancia", "Reroll")} <small>${rilanciUsati}/${maxRilanci()}</small></button>`;
+      if (intatto && ritocchiUsati < maxRitocchi()) {
+        if (dadi[selezionato] < 6) o += `<button class="btn" data-a="v-piu">${TR("Aumenta +1", "Raise +1")} <small>${ritocchiUsati}/${maxRitocchi()}</small></button>`;
+        if (dadi[selezionato] > 1) o += `<button class="btn" data-a="v-meno">${TR("Diminuisci −1", "Lower −1")} <small>${ritocchiUsati}/${maxRitocchi()}</small></button>`;
+      }
+      if (difesaConta() < limiteDifesa) o += `<button class="btn" data-a="v-difesa">${TR("Metti in difesa", "Set to defense")} <small>${difesaConta()}/${limiteDifesa}</small></button>`;
+      if (campo.length) o += `<button class="btn pri" data-a="v-attacca">${TR("Attacca…", "Attack…")}</button>`;
+    }
+    if (!o) o = `<div style="color:var(--dim)">${TR("Nessuna azione disponibile.", "No actions available.")}</div>`;
+    body = `<h2>${TR("Dado", "Die")} ${selezionato + 1}: <span style="color:var(--txt)">${dadi[selezionato]}</span></h2><div class="opz">${o}<button class="btn" data-a="chiudi">${TR("Chiudi", "Close")}</button></div>`;
+  } else if (sheet.tipo === "carta") {
+    const idx = sheet.idx, c = prendi(idx), pos = sheet.i >= 0 ? etaCampo[sheet.i] % c.az.length : -1;
+    let cas = '<div class="cas">'; c.cas.forEach(x => { cas += chipHTML(x, 0, 0, true) + " "; }); cas += "</div>";
+    let passi = '<div class="passi">'; c.az.forEach((x, k) => { passi += `<div class="${k === pos ? "cur" : ""}"><b>${LETTERE[k]}</b><span class="passo">${iconaSVG(iconaAzione(x.t))}</span>${azioneDesc(x)}</div>`; }); passi += "</div>";
+    const md = morteDesc(c);
+    const pvTxt = sheet.i >= 0 ? `♥ ${pvCampo[sheet.i]} / ${c.pv}` : `♥ ${c.pv}`;
+    const lege = sheet.i >= 0 ? TR("Il passo evidenziato è quello che eseguirà al prossimo turno nemico.", "The highlighted step is the one it will run at the next enemy turn.") : TR("Il ciclo si ripete: A, B, C…", "The cycle repeats: A, B, C…");
+    body = `<div class="dett"><img src="${ARTE[artIdx(idx)]}" alt=""><div class="info"><span class="n">${c.nome}</span><span>${pvTxt}</span><span style="color:var(--dim);font-size:11px">${TR("Per colpirla servono:", "To hit it you need:")}</span>${cas}</div></div>
+      <div style="color:var(--dim);font-size:12px">${lege}</div>${passi}${md ? `<div class="morte">${md}</div>` : ""}
+      <div class="opz">${sheet.i >= 0 && tirato && modo === "idle" ? `<button class="btn pri" data-a="c-attacca">${TR("Attacca questa carta", "Attack this card")}</button>` : ""}<button class="btn" data-a="chiudi">${TR("Chiudi", "Close")}</button></div>`;
+  } else if (sheet.tipo === "menu") {
+    body = `<h2>MENU</h2><div class="opz"><button class="btn pri" data-a="chiudi">${TR("Riprendi", "Resume")}</button>
+      <button class="btn" data-a="guida-g">${TR("Guida", "Guide")}</button>
+      <button class="btn" data-a="suono-g">${TR("Suono", "Sound")}: ${suonoOn ? "ON" : "OFF"}</button>
+      <button class="btn red" data-a="ricomincia">${TR("Ricomincia", "Restart")}</button>
+      <button class="btn" data-a="titolo">${TR("Torna al titolo", "Back to title")}</button></div>`;
+  }
+  return `<div class="vel" data-a="vel"><div class="sheet" data-a="sheet">${body}</div></div>`;
+}
+
+function htmlCodex() {
+  let g = '<div class="codex">';
+  for (let i = 0; i <= N_POOL; i++) {
+    const idx = i < N_POOL ? i : -1, c = prendi(idx);
+    g += `<div class="carta" data-a="cx" data-i="${idx}"><img src="${ARTE[i]}" alt=""><div class="nome">${c.nome}</div></div>`;
+  }
+  return `<div style="padding:12px 0 6px;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:var(--gold)">Codex</h2><button class="btn sm" data-a="indietro">← ${TR("Indietro", "Back")}</button></div>
+    <div style="flex:1;overflow:auto">${g}</div><div class="nota">${TR("Tocca una carta per vedere il suo ciclo", "Tap a card to see its cycle")}</div>`;
+}
+
+const GUIDA = () => [
+  { t: TR("OBIETTIVO", "GOAL"), p: [TR("Davanti a te c'è una fila di carte nemiche. Sconfiggile tutte, fino al Doom Core: l'ultima carta del mazzo (10 carte, 9 a caso più il Core).", "In front of you is a row of enemy cards. Defeat them all, up to the Doom Core: the last card of the deck (10 cards, 9 random plus the Core)."), TR("Hai 20 PV: se arrivano a 0 perdi. Ogni carta sconfitta ti dà un dado in più (fino a 10). Parti con 5 dadi.", "You have 20 HP: if they reach 0 you lose. Every defeated card gives you one extra die (up to 10). You start with 5 dice.")] },
+  { t: TR("IL TURNO", "THE TURN"), p: [TR("1. Tira i dadi.", "1. Roll the dice."), TR("2. Tocca un dado: rilancia, ritocca ±1, mettilo in difesa o usalo per attaccare.", "2. Tap a die: reroll, tweak ±1, set it to defense or use it to attack."), TR("3. Fine turno: ogni carta esegue il passo del suo ciclo. Il danno totale meno la tua difesa ti toglie PV. Poi entra una nuova carta.", "3. End turn: every card runs the next step of its cycle. Total damage minus your defense takes away HP. Then a new card enters.")] },
+  { t: TR("RILANCI, RITOCCHI, DIFESA", "REROLLS, TWEAKS, DEFENSE"), p: [TR("Rilancia: tira di nuovo il dado (3 volte per turno). Aumenta/Diminuisci: ±1 (3 volte per turno). Un dado già rilanciato o ritoccato non si può cambiare ancora.", "Reroll: roll the die again (3 per turn). Raise/Lower: ±1 (3 per turn). A die already rerolled or tweaked can't be changed again."), TR("Difesa: fino a 4 dadi; la loro somma viene tolta al danno del turno. In difficile: solo 2 rilanci e 2 ritocchi.", "Defense: up to 4 dice; their sum is subtracted from the turn's damage. Hard mode: only 2 rerolls and 2 tweaks.")] },
+  { t: TR("CASELLE", "SLOTS"), p: [TR("Ogni carta ha delle caselle da riempire con i dadi: un numero preciso, due numeri possibili (4/5), minore o maggiore di un valore (<3, >3).", "Each card has slots to fill with dice: an exact number, two possible numbers (4/5), lower or higher than a value (<3, >3)."), TR("«=» sulle due caselle: due dadi uguali (qualunque valore). a, b, a+b: i primi due dadi sono gli addendi, il terzo deve valere la loro somma.", "'=' on two slots: two equal dice (any value). a, b, a+b: the first two dice are the addends, the third must equal their sum.")] },
+  { t: TR("COME SI ATTACCA", "HOW TO ATTACK"), p: [TR("Dal menu di un dado scegli «Attacca…» e poi la carta; oppure tocca una carta e scegli «Attacca questa carta», poi tocca i dadi: ognuno va nella prima casella adatta.", "From a die's menu choose 'Attack…' and then the card; or tap a card and choose 'Attack this card', then tap dice: each goes in the first fitting slot."), TR("Quando tutte le caselle sono piene la carta perde 1 PV e quei dadi sono spesi per il turno. «Annulla» libera i dadi.", "When all slots are full the card loses 1 HP and those dice are spent for the turn. 'Cancel' frees the dice.")] },
+  { t: TR("CICLO, POTERE, SENTENZA", "CYCLE, POWER, SENTENCE"), p: [TR("Ogni carta ha un ciclo di passi (A, B, C…) che esegue uno per turno nemico, poi ricomincia. Le icone: ⚡ danno, 🔧 ripara, 🔒 blocca dadi, ⬆ carica, » fa avanzare le carte vicine. Il riquadro vuoto = non fa nulla.", "Each card has a cycle of steps (A, B, C…) that it runs one per enemy turn, then starts over. Icons: ⚡ damage, 🔧 heal, 🔒 locks dice, ⬆ charge, » advances neighbors. An empty box = does nothing."), TR("Potere (P) e Sentenza (S) sono le due barre in alto (max 10): alcune carte le fanno crescere e ne usano il valore come danno. Alla morte alcune carte hanno un effetto (vedi Codex).", "Power (P) and Sentence (S) are the two bars at the top (max 10): some cards raise them and use their value as damage. Some cards have an effect on death (see the Codex).")] },
+  { t: TR("DADI", "DICE"), p: [TR("Etichette sul dado: R = rilanciato, + = ritoccato, D = in difesa, * = assegnato a un attacco, X = già speso.", "Die labels: R = rerolled, + = tweaked, D = in defense, * = assigned to an attack, X = already spent.")] },
+];
+function htmlGuida() {
+  const G = GUIDA(), pg = G[guidaPag];
+  return `<div style="padding:12px 0 6px;display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:var(--gold)">${TR("Guida", "Guide")}</h2><button class="btn sm" data-a="indietro">← ${TR("Indietro", "Back")}</button></div>
+    <div class="tray pag" style="flex:1;overflow:auto"><h3>${guidaPag + 1}/${G.length} · ${pg.t}</h3>${pg.p.map(x => `<p>${x}</p>`).join("")}</div>
+    <div class="barra"><button class="btn ${guidaPag === 0 ? "dis" : ""}" data-a="gp-">◀</button><button class="btn ${guidaPag === G.length - 1 ? "dis" : ""}" data-a="gp+">▶</button></div>`;
+}
+
+function htmlFine() {
+  if (!(vinto || perso) || finePendente) return "";
+  const v = vinto && !perso;
+  return `<div class="fine ${v ? "v" : "p"}"><div class="box"><h1>${v ? TR("VITTORIA", "VICTORY") : TR("SCONFITTA", "DEFEAT")}</h1>
+    <p>${v ? TR(`Doom Core distrutto in ${turno} turni, con ${Math.max(0, pvGiocatore)} PV rimasti.`, `Doom Core destroyed in ${turno} turns, with ${Math.max(0, pvGiocatore)} HP left.`) : TR(`I tuoi PV sono finiti al turno ${turno}.`, `You ran out of HP on turn ${turno}.`)}</p>
+    <button class="btn pri" data-a="ricomincia">${TR("Gioca ancora", "Play again")}</button><button class="btn" data-a="titolo">${TR("Titolo", "Title")}</button></div></div>`;
+}
+
+/* gli effetti (toast, lampo, fantasmi) stanno fuori da #vista: render() non li tocca */
+function toast(msg, cl = "info") {
+  app.querySelectorAll(".toast").forEach(e => e.remove());
+  const d = document.createElement("div"); d.innerHTML = `<div class="toast ${cl}">${msg}</div>`;
+  const el = d.firstChild; app.appendChild(el); setTimeout(() => el.remove(), 2300);
+}
+function effetto(html) { const d = document.createElement("div"); d.innerHTML = html; const el = d.firstChild; app.appendChild(el); setTimeout(() => el.remove(), 800); }
+
+function render() {
+  let h = "";
+  if (schermata === "titolo") h = htmlTitolo();
+  else if (schermata === "codex") h = htmlCodex() + htmlSheet();
+  else if (schermata === "guida") h = htmlGuida();
+  else h = htmlGioco() + htmlSheet() + htmlFine();
+  const vista = document.getElementById("vista");
+  const campoEl = vista.querySelector(".campo"), sc = campoEl ? campoEl.scrollTop : 0;
+  vista.innerHTML = h;
+  const nc = vista.querySelector(".campo"); if (nc) nc.scrollTop = sc;
+}
+let _tm = null;
+function ruotaTick() {
+  clearInterval(_tm);
+  _tm = setInterval(() => {
+    if (!sta_ruotando_qualunque()) { clearInterval(_tm); bloccoInput = 0; render(); return; }
+    render();
+  }, 80);
+}
+function sta_ruotando_qualunque() { for (let i = 0; i < nAttivi; i++) if (sta_ruotando(i)) return true; return false; }
+
+/* ---------- animazioni ---------- */
+function rettangoloCarta(i) {
+  const el = app.querySelector(`[data-id="c${i}"]`); if (!el) return null;
+  const r = el.getBoundingClientRect(), a = app.getBoundingClientRect();
+  return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height };
+}
+function fantasmaMorte(rect, idx) {
+  if (!rect) return;
+  const f = document.createElement("div"); f.className = "fantasma";
+  f.style.cssText = `left:${rect.x}px;top:${rect.y}px;width:${rect.w}px;height:${rect.h}px`;
+  f.innerHTML = `<img src="${ARTE[artIdx(idx)]}" alt="">`; app.appendChild(f); setTimeout(() => f.remove(), 800);
+  for (let k = 0; k < 14; k++) {
+    const s = document.createElement("div"); s.className = "scheggia";
+    const ang = Math.random() * 6.283, d = 30 + Math.random() * 60;
+    s.style.cssText = `left:${rect.x + rect.w / 2}px;top:${rect.y + rect.h / 2}px;--dx:${Math.cos(ang) * d}px;--dy:${Math.sin(ang) * d}px;background:${["#f2c14e", "#ff9f43", "#fff", "#ff5a5f"][k % 4]}`;
+    app.appendChild(s); setTimeout(() => s.remove(), 750);
+  }
+}
+
+/* ---------- azioni ---------- */
+function esitoAttacco(r, rect, idxColpita) {
+  if (r === 0) {
+    SND.err(); const el = app.querySelector(`[data-id="d${selezionato}"]`); if (el) { el.classList.add("no"); setTimeout(() => el.classList.remove("no"), 400); }
+    toast(TR("Quel dado non va in nessuna casella libera", "That die doesn't fit any free slot"), "bad"); return;
+  }
+  if (r === 1) { SND.ok(); return; }
+  modo = "idle"; pend = -1;
+  if (r === 2) {
+    SND.colpo(); toast(`${prendi(colpitaIdx).nome}: ${TR("colpita", "hit")}! ♥ ${colpitaPv}`, "good"); render();
+    const el = app.querySelector(`[data-id="c${bersaglio}"]`); if (el) el.classList.add("hit");
+  } else {
+    SND.ko(); toast(`${prendi(colpitaIdx).nome} ${TR("sconfitta!", "destroyed!")}`, "good"); render(); fantasmaMorte(rect, colpitaIdx);
+  }
+  if (vinto) { finePendente = 1; setTimeout(() => { finePendente = 0; SND.vittoria(); render(); }, 1000); }
+}
+function iniziaAttacco(i) { /* i = carta bersaglio */
+  bersaglio = i; attacco = 1; riempita = []; dadoIn = []; modo = "attacco"; sheet = null;
+  if (pend >= 0) {
+    selezionato = pend; pend = -1;
+    const rect = rettangoloCarta(i), r = assegna(); render(); esitoAttacco(r, rect);
+  } else render();
+}
+function dadoTap(i) {
+  if (bloccoInput || !tirato) return;
+  if (modo === "attacco") { selezionato = i; const rect = rettangoloCarta(bersaglio); const r = assegna(); render(); esitoAttacco(r, rect); return; }
+  if (modo === "scegli") { toast(TR("Scegli prima una carta", "Pick a card first"), "info"); return; }
+  if (statoDado[i] === 2 || statoDado[i] === 1) { SND.err(); return; }
+  selezionato = i; sheet = { tipo: "dado" }; SND.tap(); render();
+}
+function cartaTap(i) {
+  if (bloccoInput) return;
+  if (modo === "scegli") { iniziaAttacco(i); return; }
+  if (modo === "attacco") return;
+  sheet = { tipo: "carta", i, idx: campo[i] }; SND.tap(); render();
+}
+function chiudiSheet() { sheet = null; render(); }
+function annulla() { if (attacco) annullaAttacco(); modo = "idle"; pend = -1; SND.tap(); render(); }
+function faiFineTurno() {
+  if (bloccoInput || !tirato) return;
+  if (attacco) annullaAttacco(); modo = "idle"; pend = -1; sheet = null;
+  const prima = pvGiocatore; fineTurno();
+  if (ultimoDanno > 0) { SND.danno(); effetto('<div class="lampo"></div>'); } else SND.fine();
+  toast(`${TR("Nemici", "Enemies")}: ${ultimoLordo} − ${TR("difesa", "defense")} ${ultimaDifesa} = <b style="color:${ultimoDanno ? "var(--red)" : "var(--green)"}">${ultimoDanno}</b> PV`, ultimoDanno ? "bad" : "good");
+  if (perso) { finePendente = 1; setTimeout(() => { finePendente = 0; SND.sconfitta(); render(); }, 900); }
+  render();
+}
+function faiTira() {
+  if (bloccoInput || tirato) return;
+  tira(); SND.roll(); bloccoInput = 1; render(); ruotaTick();
+  setTimeout(() => { bloccoInput = 0; }, 450 + 110 * nAttivi);
+}
+function avvia(nuova) {
+  if (nuova) { nuovaPartita(); modo = "idle"; pend = -1; sheet = null; finePendente = 0; bloccoInput = 0; }
+  schermata = "gioco"; render();
+}
+
+const AZIONI = {
+  nuova: () => avvia(!(iniziata && !vinto && !perso)),
+  nuova2: () => avvia(true),
+  diff: () => { difficile = difficile ? 0 : 1; salvaOpz(); render(); },
+  lingua: () => { lingua = lingua ? 0 : 1; salvaOpz(); document.documentElement.lang = lingua ? "en" : "it"; render(); },
+  suono: () => { suonoOn = !suonoOn; salvaOpz(); SND.ok(); render(); },
+  "suono-g": () => { suonoOn = !suonoOn; salvaOpz(); SND.ok(); render(); },
+  codex: () => { schermata = "codex"; sheet = null; render(); },
+  guida: () => { schermata = "guida"; guidaPag = 0; render(); },
+  "guida-g": () => { sheet = null; schermata = "guida"; guidaPag = 0; render(); },
+  indietro: () => { schermata = iniziata && gioco_attivo ? "gioco" : "titolo"; sheet = null; render(); },
+  "gp-": () => { if (guidaPag > 0) guidaPag--; render(); },
+  "gp+": () => { if (guidaPag < GUIDA().length - 1) guidaPag++; render(); },
+  tira: faiTira, fine: faiFineTurno,
+  menu: () => { sheet = { tipo: "menu" }; render(); },
+  chiudi: chiudiSheet,
+  titolo: () => { sheet = null; gioco_attivo = false; schermata = "titolo"; render(); },
+  ricomincia: () => { gioco_attivo = true; avvia(true); },
+  annulla,
+  dado: e => dadoTap(+e.dataset.i),
+  carta: e => cartaTap(+e.dataset.i),
+  cx: e => { sheet = { tipo: "carta", i: -1, idx: +e.dataset.i }; render(); },
+  "v-rilancia": () => { rilancia(); SND.roll(); sheet = null; render(); ruotaTick(); },
+  "v-piu": () => { ritocca(+1); SND.ok(); sheet = null; render(); },
+  "v-meno": () => { ritocca(-1); SND.ok(); sheet = null; render(); },
+  "v-difesa": () => { mettiDifesa(); SND.difesa(); sheet = null; render(); },
+  "v-togli": () => { togliDifesa(); SND.tap(); sheet = null; render(); },
+  "v-attacca": () => {
+    pend = selezionato; sheet = null;
+    if (campo.length === 1) iniziaAttacco(0); else { modo = "scegli"; render(); }
+  },
+  "c-attacca": () => { pend = -1; iniziaAttacco(sheet.i); },
+};
+let gioco_attivo = false;
+app.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-a]"); if (!t) return;
+  const a = t.dataset.a;
+  if (a === "vel") { if (ev.target === t) chiudiSheet(); return; }
+  if (a === "sheet") return;
+  if (a === "nuova" || a === "nuova2") gioco_attivo = true;
+  const f = AZIONI[a]; if (f) f(t);
+});
+
+/* aggancia le azioni del titolo che riprendono la partita */
+document.documentElement.lang = lingua ? "en" : "it";
+render();
+
+/* ---- gancio per i test automatici ---- */
+window.DM = { get S() { return { campo, pvCampo, etaCampo, dadi, statoDado, tirato, vinto, perso, turno, pvGiocatore, potere, sentenza, nDadi, nAttivi, modo, attacco, bersaglio, riempita, dadoIn }; },
+  logica: { rngSeed, nuovaPartita, tira, assegna, annullaAttacco, ritocca, rilancia, mettiDifesa, fineTurno, dannoPrevisto, difesaConta, difesaSomma,
+    set: o => { if ("selezionato" in o) selezionato = o.selezionato; if ("bersaglio" in o) bersaglio = o.bersaglio; if ("attacco" in o) attacco = o.attacco; if ("difficile" in o) difficile = o.difficile; if ("riempita" in o) riempita = o.riempita; },
+    get: () => ({ campo, pvCampo, etaCampo, dadi, statoDado, nAttivi, vinto, perso, turno, pvGiocatore, limiteDifesa, attacco, rilanciUsati, ritocchiUsati }) } };
+</script>
+</body>
+</html>
