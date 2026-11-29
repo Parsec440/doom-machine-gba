@@ -29,6 +29,7 @@ int main(void){
  nuova_partita(); for(int i=0;i<4;i++) entra_carta(); vista=0; tira(); for(int i=0;i<MAX_DADI;i++) anim_dado[i]=0; schermata_precedente=-1; disegna(); sprintf(n,"%sdadi",sf); dump(n);
  selezionato=1; menu_aperto=1; schermata_precedente=-1; disegna(); sprintf(n,"%sdadimenu",sf); dump(n); menu_aperto=0;
  vista=1; cursore=1; schermata_precedente=-1; disegna(); sprintf(n,"%scarte",sf); dump(n);
+ potere=3; sentenza=7; schermata_precedente=-1; disegna(); sprintf(n,"%srisorse",sf); dump(n); potere=10; sentenza=10; schermata_precedente=-1; disegna(); sprintf(n,"%srisorse10",sf); dump(n); potere=0; sentenza=0;
  carta_menu=1; schermata_precedente=-1; disegna(); sprintf(n,"%scartamenu",sf); dump(n); carta_menu=0;
  vedi_ciclo=1; schermata_precedente=-1; disegna(); sprintf(n,"%sciclo",sf); dump(n); vedi_ciclo=0;
  vista=0; pausa=1; voce_pausa=0; schermata_precedente=-1; disegna(); sprintf(n,"%spausa",sf); dump(n); pausa=0;

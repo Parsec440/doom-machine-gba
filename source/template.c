@@ -30,6 +30,9 @@ static int lingua = 0;
 #define MAX_AZ 6
 #define PV_GIOCATORE 20
 #define MAX_RISORSA 10 /* tetto di Potere e Sentenza */
+/* le barre laterali (ui_barra_v) hanno al massimo 10 tacche: con un tetto piu'
+   alto non si accenderebbe piu' una tacca per ogni unita' */
+_Static_assert(MAX_RISORSA <= 10, "le barre di Potere e Sentenza mostrano una tacca per unita': massimo 10");
 
 #define DADO_Y 107
 /* griglia delle carte in campo: 5 colonne, due righe (sopra/sotto) cosi'
